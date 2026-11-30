@@ -80,7 +80,7 @@ export default function TaskUpdateScreen() {
       const response = await authAxios.get('/profile/');
       const profilePicPath = response?.data?.profile_pic;
       const picUrl = profilePicPath
-        ? `$${BASE_URL}${profilePicPath}`
+        ? `${BASE_URL}${profilePicPath}`
         : 'https://cdn-icons-png.flaticon.com/512/149/149071.png';
       setProfilePic(picUrl);
     } catch (error) {

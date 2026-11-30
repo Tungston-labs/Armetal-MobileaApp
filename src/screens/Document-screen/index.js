@@ -67,18 +67,16 @@ export default function DocumentsScreen() {
       const summary = summaryResponse.data;
       setEmployeeId(summary.employee_id);
 
-      const detailResponse = await authAxios.get(
-        `/employees/${summary.employee_id}/documents/`
-      );
-      const detail = detailResponse.data;
+    const detailResponse = await authAxios.get("/employee/my-documents/");
+const detail = detailResponse.data;
       console.log("📄 Summary response:", summary);
 console.log("📄 Detail response:", detail);
 
 
 setData({
-  idCardImage: normalizeUrl(summary.id_card_image_url),
-  workPermitUrls: detail.work_permit_urls.map(normalizeUrl),
-  contractUrls: detail.contract_urls.map(normalizeUrl),
+    idCardImage: normalizeUrl(summary.id_card_image_url),
+  workPermitUrls: (detail.work_permit_urls ?? []).map(normalizeUrl),
+  contractUrls: (detail.contract_urls ?? []).map(normalizeUrl),
   passportNumber: summary.passport_number || "",
   insuranceNumber: summary.healthcard_number || "",  // keep blank if backend doesn’t send number
   insuranceImage: normalizeUrl(summary.insurance_image_url), 

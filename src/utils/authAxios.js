@@ -8,6 +8,11 @@ import { stopBackgroundTracking } from "../services/locationService";
 const BASE_URL = process.env.EXPO_PUBLIC_API_BASE_URL;
 const baseURL = `${BASE_URL}/api`;
 
+console.log("=================================");
+console.log("BASE_URL:", BASE_URL);
+console.log("API BASE URL:", baseURL);
+console.log("=================================");
+
 const authAxios = axios.create({
   baseURL,
 });
