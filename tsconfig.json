@@ -12,7 +12,7 @@
     "**/*.ts",
     "**/*.tsx",
     "App.js",
-    "src/screens/EventModal/index.js",
+    "src/screens/OldVersion/Attendance-screen/EventModal/index.js",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ]

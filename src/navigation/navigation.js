@@ -5,36 +5,36 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import { ActivityIndicator, View } from "react-native";
 
 // Import screens
-import LoginScreen from "../screens/login-screen";
-import PunchinScreen from "../screens/punch-in-screen";
-import AttendanceScreen from "../screens/Attendance-screen";
-import PunchOutSuccessScreen from "../screens/punchOut-success-screen";
-import DepartmentScreen from "../screens/department-screen";
-import CalendarScreen from "../screens/calendar-screen";
-import LeaveAllScreen from "../screens/LeaveAll-screen";
-import LeaveApproveScreen from "../screens/LeaveApprove-screen";
-import LeaveRejectedScreen from "../screens/LeaveRejected-screen";
-import LeavePendingScreen from "../screens/LeavePending-screen";
-import LeaveRequestFormScreen from "../screens/LeaveRequestForm-screen";
-import RequestApprovedScreen from "../screens/RequesrApproved-screen";
-import LeaveHeader from "../screens/LeaveHeader-screen";
-import RequestPending from "../screens/RequestPending-screen";
-import RequestRejected from "../screens/RequestRejected-screen";
-import TaskUpdateScreen from "../screens/TaskUpdate-screen";
-import ProfileScreen from "../screens/Profile-screen";
-import SalarySlipScreen from "../screens/SalarySlip-screen";
-import DocumentsScreen from "../screens/Document-screen";
-import ForgotPasswordScreen from "../screens/ForgotPassword-screen";
-import VerificationScreen from "../screens/Verification-screen";
-import SetNewPasswordScreen from "../screens/SetNewPassword-screen";
-import CreateNewPasswordScreen from "../screens/CreateNewPassword-screen";
-import TaskModal from "../screens/TaskModal";
-import FullImageViewer from "../screens/Document-screen/FullImageViewer";
-import WorkingDaySummary from "../screens/WorkingDaySummary-screen";
-import ReimbursementScreen from "../screens/Reimbursement-screen";
-import ReimbursementlistScreen from "../screens/reimbursements-list-screen";
-import ReimbursementForm from "../screens/ReimbursementForm-screen";
-import AuthLoadingScreen from "../screens/AuthLoadingScreen";
+import LoginScreen from "../screens/NewVersion/LoginScreen";
+import PunchinScreen from "../screens/OldVersion/punch-in-screen";
+import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
+import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
+import DepartmentScreen from "../screens/OldVersion/department-screen";
+import CalendarScreen from "../screens/OldVersion/calendar-screen";
+import LeaveAllScreen from "../screens/OldVersion/LeaveAll-screen";
+import LeaveApproveScreen from "../screens/OldVersion/LeaveApprove-screen";
+import LeaveRejectedScreen from "../screens/OldVersion/LeaveRejected-screen";
+import LeavePendingScreen from "../screens/OldVersion/LeavePending-screen";
+import LeaveRequestFormScreen from "../screens/OldVersion/LeaveRequestForm-screen";
+import RequestApprovedScreen from "../screens/OldVersion/RequesrApproved-screen";
+import LeaveHeader from "../screens/OldVersion/LeaveHeader-screen";
+import RequestPending from "../screens/OldVersion/RequestPending-screen";
+import RequestRejected from "../screens/OldVersion/RequestRejected-screen";
+import TaskUpdateScreen from "../screens/OldVersion/TaskUpdate-screen";
+import ProfileScreen from "../screens/OldVersion/Profile-screen";
+import SalarySlipScreen from "../screens/OldVersion/SalarySlip-screen";
+import DocumentsScreen from "../screens/OldVersion/Document-screen";
+import ForgotPasswordScreen from "../screens/NewVersion/LoginScreen/ForgotPasswordScreen";
+import VerificationScreen from "../screens/NewVersion/LoginScreen//OtpScreen";
+import SetNewPasswordScreen from "../screens/NewVersion/LoginScreen/SetNewPasswordScreen";
+import CreateNewPasswordScreen from "../screens/OldVersion/CreateNewPassword-screen";
+import TaskModal from "../screens/OldVersion/TaskModal";
+import FullImageViewer from "../screens/OldVersion/Document-screen/FullImageViewer";
+import WorkingDaySummary from "../screens/OldVersion/WorkingDaySummary-screen";
+import ReimbursementScreen from "../screens/OldVersion/Reimbursement-screen";
+import ReimbursementlistScreen from "../screens/OldVersion/reimbursements-list-screen";
+import ReimbursementForm from "../screens/OldVersion/ReimbursementForm-screen";
+import AuthLoadingScreen from "../screens/OldVersion/AuthLoadingScreen";
 import BottomTabs from "./BottomTabs";
 import LeaveStack from "./LeaveStack"; 
 const Stack = createNativeStackNavigator();
@@ -52,7 +52,7 @@ const navigationTheme = {
 
 export default function Navigation() {
   const { accessToken, loading } = useSelector((state) => state.auth);
-
+const noAnimation = { animation: 'none' };
   // Show splash/loading while restoring session
   if (loading) {
     return (
@@ -108,19 +108,24 @@ export default function Navigation() {
           </>
         ) : (
           // Unauthenticated screens
-          <>
-            <Stack.Screen name="LoginScreen" component={LoginScreen} />
-            <Stack.Screen
-              name="ForgotPasswordScreen"
-              component={ForgotPasswordScreen}
-            />
-            <Stack.Screen name="VerificationScreen" component={VerificationScreen} />
-            <Stack.Screen
-              name="SetNewPasswordScreen"
-              component={SetNewPasswordScreen}
-            />
-
-          </>
+     <>
+  <Stack.Screen name="LoginScreen" component={LoginScreen} />
+  <Stack.Screen
+    name="ForgotPasswordScreen"
+    component={ForgotPasswordScreen}
+    options={noAnimation}
+  />
+  <Stack.Screen
+    name="VerificationScreen"
+    component={VerificationScreen}
+    options={noAnimation}
+  />
+  <Stack.Screen
+    name="SetNewPasswordScreen"
+    component={SetNewPasswordScreen}
+    options={noAnimation}
+  />
+</>
         )}
       </Stack.Navigator>
     </NavigationContainer>

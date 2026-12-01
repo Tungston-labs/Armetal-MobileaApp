@@ -1,11 +1,11 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import PunchinScreen from "../screens/punch-in-screen";
-import AttendanceScreen from "../screens/Attendance-screen";
-import WorkingDaySummary from "../screens/WorkingDaySummary-screen";
-import PunchOutSuccessScreen from "../screens/punchOut-success-screen";
-import DepartmentScreen from "../screens/department-screen";
+import PunchinScreen from "../screens/OldVersion/punch-in-screen";
+import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
+import WorkingDaySummary from "../screens/OldVersion/WorkingDaySummary-screen";
+import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
+import DepartmentScreen from "../screens/OldVersion/department-screen";
 
 const Stack = createNativeStackNavigator();
 

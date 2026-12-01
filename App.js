@@ -30,7 +30,12 @@ import {
   Montserrat_800ExtraBold,
 } from "@expo-google-fonts/montserrat";
 
-
+import {
+  Poppins_400Regular,
+  Poppins_500Medium,
+  Poppins_600SemiBold,
+  Poppins_700Bold,
+} from "@expo-google-fonts/poppins";
 enableScreens();
 
 Notifications.setNotificationHandler({
@@ -80,6 +85,10 @@ const App = () => {
     Montserrat_500Medium,
     Montserrat_700Bold,
     Montserrat_800ExtraBold,
+      Poppins_400Regular,     
+  Poppins_500Medium,       
+  Poppins_600SemiBold,    
+  Poppins_700Bold, 
   });
 useEffect(() => {
   if (Platform.OS !== "android") return;
