@@ -40,13 +40,21 @@ enableScreens();
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
-    shouldShowAlert: true,
+    shouldShowAlert: true,    
+    shouldShowBanner: true,  
+    shouldShowList: true,    
     shouldPlaySound: true,
     shouldSetBadge: false,
   }),
 });
 
-
+if (Platform.OS === "android") {
+  Notifications.setNotificationChannelAsync("default", {
+    name: "default",
+    importance: Notifications.AndroidImportance.MAX,
+    sound: "default",
+  });
+}
 const InitAuth = ({ children }) => {
   const dispatch = useDispatch();
 

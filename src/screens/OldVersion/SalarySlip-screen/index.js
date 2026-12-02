@@ -21,7 +21,7 @@ import { useNavigation } from '@react-navigation/native';
 import authAxios from '../../../utils/authAxios';
 import SwipeLoader from "../../../components/SwipeLoader";
 import Share from 'react-native-share';
-import handleGeneratePDF from './payslip_pdf'
+import handleGeneratePDF from '../../NewVersion/ProfileScreen/payslip_pdf'
 import useRefreshOnReconnect from '../../../hooks/useRefreshOnReconnect';
 
 import FileViewer from 'react-native-file-viewer';
