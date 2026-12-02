@@ -6,11 +6,12 @@ import styles from './AttendanceCalendar.styles';
 
 const PresentCheckOverlay = () => (
   <View style={styles.overlayMark} pointerEvents="none">
-    <Svg width={24} height={20} viewBox="0 0 24 20">
+    <Svg width={22} height={18} viewBox="0 0 24 20">
       <Path
         d="M3 11.5L9.2 16.5L21 4"
         stroke="#16A34A"
-        strokeWidth={2}
+        strokeOpacity={0.6}
+        strokeWidth={1.5}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
@@ -21,11 +22,12 @@ const PresentCheckOverlay = () => (
 
 const AbsentCrossOverlay = () => (
   <View style={styles.overlayMark} pointerEvents="none">
-    <Svg width={20} height={18} viewBox="0 0 20 18">
+    <Svg width={18} height={16} viewBox="0 0 20 18">
       <Path
         d="M4 3L16 15M16 3L4 15"
         stroke="#DC2626"
-        strokeWidth={1.8}
+        strokeOpacity={0.62}
+        strokeWidth={1.45}
         strokeLinecap="round"
         fill="none"
       />
@@ -33,7 +35,13 @@ const AbsentCrossOverlay = () => (
   </View>
 );
 
-const CalendarDayCell = ({ cell, rowIndex, onSelectCell, onHoverCell }) => {
+const CalendarDayCell = ({
+  cell,
+  rowIndex,
+  colIndex,
+  onSelectCell,
+  onHoverCell,
+}) => {
   if (!cell) return <View style={styles.dayCell} />;
 
   const { label, status, isToday, isBirthday } = cell;
@@ -57,9 +65,9 @@ const CalendarDayCell = ({ cell, rowIndex, onSelectCell, onHoverCell }) => {
 
   const innerContent = (
     <View style={badgeStyles}>
-      <Text style={textStyles}>{label}</Text>
       {status === 'present' && <PresentCheckOverlay />}
       {status === 'absent' && <AbsentCrossOverlay />}
+      <Text style={textStyles}>{label}</Text>
       {isHalf && (
         <View style={styles.halfBarWrap} pointerEvents="none">
           <View style={styles.halfBarGreen} />
@@ -87,9 +95,13 @@ const CalendarDayCell = ({ cell, rowIndex, onSelectCell, onHoverCell }) => {
   return (
     <Pressable
       style={styles.dayCell}
-      onPress={() => onSelectCell?.(isInteractive ? { ...cell, rowIndex } : null)}
+      onPress={() =>
+        onSelectCell?.(isInteractive ? { ...cell, rowIndex, colIndex } : null)
+      }
       onHoverIn={
-        isInteractive ? () => onHoverCell?.({ ...cell, rowIndex }) : undefined
+        isInteractive
+          ? () => onHoverCell?.({ ...cell, rowIndex, colIndex })
+          : undefined
       }
       onHoverOut={isInteractive ? () => onHoverCell?.(null) : undefined}
       hitSlop={4}

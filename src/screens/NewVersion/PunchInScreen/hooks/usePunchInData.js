@@ -25,6 +25,7 @@ export default function usePunchInData() {
   const [thisMonthSummary, setThisMonthSummary] = useState(null);
   const [calendarSummary, setCalendarSummary] = useState(null);
   const [holidayLookup, setHolidayLookup] = useState({});
+  const [departmentMembers, setDepartmentMembers] = useState([]);
   const [pendingLeaves, setPendingLeaves] = useState(0);
   const [punchedIn, setPunchedIn] = useState(false);
   const [showDisclosure, setShowDisclosure] = useState(false);
@@ -111,6 +112,18 @@ export default function usePunchInData() {
     }
   }, []);
 
+  const fetchDepartmentMembers = useCallback(async () => {
+    try {
+      const res = await authAxios.get('/employees/my-department/');
+      const members = Array.isArray(res.data?.members) ? res.data.members : [];
+      const head = res.data?.head;
+      const combined = head?.dob ? [...members, head] : members;
+      setDepartmentMembers(combined);
+    } catch (_err) {
+      // Department birthdays also arrive from /employee-monthly-summary/
+    }
+  }, []);
+
   const initializeHomeData = useCallback(
     async ({ showLoader = false } = {}) => {
       if (showLoader) setLoading(true);
@@ -126,6 +139,7 @@ export default function usePunchInData() {
             selectedMonthRef.current.month,
           ),
           fetchHolidays(),
+          fetchDepartmentMembers(),
           fetchLeaveCount(),
         ]);
       } catch (err) {
@@ -135,6 +149,7 @@ export default function usePunchInData() {
       }
     },
     [
+      fetchDepartmentMembers,
       fetchEmployeeProfile,
       fetchHolidays,
       fetchLeaveCount,
@@ -219,6 +234,7 @@ export default function usePunchInData() {
     monthlySummary: thisMonthSummary,
     calendarSummary,
     holidayLookup,
+    departmentMembers,
     pendingLeaves,
     selectedMonth,
     goToPreviousMonth: () => changeMonth(-1),

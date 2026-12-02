@@ -21,9 +21,7 @@ const TodayAttendanceSheet = ({
   onSwipeSuccess,
 }) => (
   <View style={styles.sheet}>
-    <View style={styles.handleRow}>
-      <View style={styles.handleBar} />
-    </View>
+
 
     <TouchableOpacity activeOpacity={0.85} onPress={onPressDetails}>
       <Text style={styles.title}>Today Attendance</Text>

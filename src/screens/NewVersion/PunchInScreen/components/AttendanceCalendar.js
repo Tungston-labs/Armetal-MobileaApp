@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Pressable, Text, TouchableOpacity, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
-import Svg, { Defs, LinearGradient as SvgGrad, Path, Stop } from 'react-native-svg';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   buildCalendarWeeks,
   formatMonthYear,
@@ -11,6 +10,7 @@ import CalendarDayCell from './CalendarDayCell';
 import styles from './AttendanceCalendar.styles';
 
 const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const CALENDAR_CURL_IMAGE = require('../../../../assets/images/calendar_curl.png');
 
 const BinderRing = ({ style }) => (
   <View style={style} pointerEvents="none">
@@ -22,49 +22,69 @@ const BinderRing = ({ style }) => (
   </View>
 );
 
-const PageCurlAccent = () => (
-  <View style={styles.pageCurl} pointerEvents="none">
-    <Svg width={44} height={44} viewBox="0 0 44 44">
-      <Defs>
-        <SvgGrad id="curlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor="#F3F4F6" />
-          <Stop offset="55%" stopColor="#E5E7EB" />
-          <Stop offset="100%" stopColor="#F9FAFB" />
-        </SvgGrad>
-      </Defs>
-      <Path d="M44 0 C34 22 22 34 0 44 L44 44 Z" fill="url(#curlGrad)" />
-    </Svg>
-  </View>
-);
+const formatBirthdayLabel = (item) => {
+  const names = item.birthdayNames || [];
+  if (names.length === 0) return 'Birthday';
+  return `${names.join(', ')}'s Birthday`;
+};
 
-const HolidayTooltip = ({ item, monthLabel, onDismiss }) => {
+const CalendarTooltip = ({ item, cardWidth, onDismiss }) => {
   if (!item) return null;
 
-  const title = item.holidayInfo?.title || (item.isBirthday ? 'Birthday' : 'Holiday');
-  const typeText = item.holidayInfo?.type;
-  const sub = typeText
-    ? `${item.label} ${monthLabel} • ${typeText}`
-    : `${item.label} ${monthLabel}`;
+  const isBirthday = Boolean(item.isBirthday);
+  const holidayTitle = item.holidayInfo?.title;
 
-  // Place above tapped row unless it is the first row, then place just below it
-  const topOffset = item.rowIndex === 0 ? 68 : item.rowIndex * 35 - 10;
+  const rowTop = 76 + item.rowIndex * 35;
+  const topOffset = rowTop + 34;
+
+  const estimatedWidth = isBirthday ? 195 : 175;
+  const cellWidth = cardWidth > 0 ? (cardWidth - 20) / 7 : 44;
+  const cellLeft = 10 + item.colIndex * cellWidth;
+  const cellCenter = cellLeft + cellWidth * 0.5;
+  const maxLeft = Math.max(10, (cardWidth || 320) - estimatedWidth - 10);
+  const rawLeft = isBirthday ? cellCenter - estimatedWidth * 0.42 : cellLeft;
+  const leftOffset = Math.min(Math.max(10, rawLeft), maxLeft);
+
+  if (isBirthday) {
+    return (
+      <View style={[styles.tooltipWrap, { top: topOffset, left: leftOffset }]}>
+        <TouchableOpacity
+          activeOpacity={0.9}
+          onPress={onDismiss}
+          style={styles.birthdayTooltipCard}
+        >
+          <View style={styles.birthdayCakeIcon}>
+            <MaterialCommunityIcons
+              name="cake-variant"
+              size={16}
+              color="#FFFFFF"
+            />
+          </View>
+          <View style={{ flexShrink: 1 }}>
+            <Text style={styles.birthdayTooltipText} numberOfLines={2}>
+              {formatBirthdayLabel(item)}
+            </Text>
+            {holidayTitle ? (
+              <Text style={styles.birthdayTooltipSub} numberOfLines={1}>
+                {holidayTitle}
+              </Text>
+            ) : null}
+          </View>
+        </TouchableOpacity>
+      </View>
+    );
+  }
 
   return (
-    <View style={[styles.tooltipWrap, { top: topOffset }]}>
+    <View style={[styles.tooltipWrap, { top: topOffset, left: leftOffset }]}>
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={onDismiss}
-        style={styles.tooltipCard}
+        style={styles.holidayTooltipCard}
       >
-        <View style={styles.tooltipContent}>
-          <Text style={styles.tooltipTitle} numberOfLines={2}>
-            {title}
-          </Text>
-          <Text style={styles.tooltipSub} numberOfLines={1}>
-            {sub}
-          </Text>
-        </View>
-        <Ionicons name="close-circle" size={18} color="#94A3B8" />
+        <Text style={styles.holidayTooltipText} numberOfLines={2}>
+          {holidayTitle || 'Holiday'}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -75,39 +95,42 @@ const AttendanceCalendar = ({
   month,
   monthlySummary,
   holidayLookup,
-  employeeDob,
+  departmentMembers,
+  employee,
   onPrevMonth,
   onNextMonth,
 }) => {
-  const [activeHoliday, setActiveHoliday] = useState(null);
+  const [activeItem, setActiveItem] = useState(null);
+  const [cardWidth, setCardWidth] = useState(0);
 
   useEffect(() => {
-    setActiveHoliday(null);
+    setActiveItem(null);
   }, [year, month]);
 
   const monthLabel = formatMonthYear(year, month);
   const weeks = useMemo(
     () =>
-      buildCalendarWeeks(
-        year,
-        month,
-        monthlySummary,
-        holidayLookup,
-        employeeDob,
-      ),
-    [year, month, monthlySummary, holidayLookup, employeeDob],
+      buildCalendarWeeks(year, month, monthlySummary, holidayLookup, {
+        departmentBirthdays: monthlySummary?.department_birthdays,
+        departmentMembers,
+        employee,
+      }),
+    [year, month, monthlySummary, holidayLookup, departmentMembers, employee],
   );
 
   const handleSelectCell = (cell) => {
     if (!cell) {
-      setActiveHoliday(null);
+      setActiveItem(null);
       return;
     }
-    setActiveHoliday((prev) => (prev?.iso === cell.iso ? null : cell));
+    setActiveItem((prev) => (prev?.iso === cell.iso ? null : cell));
   };
 
   return (
-    <View style={styles.wrapper}>
+    <View
+      style={styles.wrapper}
+      onLayout={(e) => setCardWidth(e.nativeEvent.layout.width)}
+    >
       <BinderRing style={styles.ringLeft} />
       <BinderRing style={styles.ringRight} />
 
@@ -137,10 +160,14 @@ const AttendanceCalendar = ({
           </TouchableOpacity>
         </LinearGradient>
 
-        <Pressable
-          onPress={() => setActiveHoliday(null)}
-          style={styles.body}
-        >
+        <Pressable onPress={() => setActiveItem(null)} style={styles.body}>
+          <Image
+            source={CALENDAR_CURL_IMAGE}
+            style={styles.curlImage}
+            resizeMode="contain"
+            pointerEvents="none"
+          />
+
           <View style={styles.weekHeaderRow}>
             {WEEK_DAYS.map((dayName) => (
               <View key={dayName} style={styles.weekHeaderCell}>
@@ -156,22 +183,21 @@ const AttendanceCalendar = ({
                   key={cell ? cell.iso : `empty-${rowIdx}-${colIdx}`}
                   cell={cell}
                   rowIndex={rowIdx}
+                  colIndex={colIdx}
                   onSelectCell={handleSelectCell}
-                  onHoverCell={setActiveHoliday}
+                  onHoverCell={setActiveItem}
                 />
               ))}
             </View>
           ))}
-
-          <HolidayTooltip
-            item={activeHoliday}
-            monthLabel={monthLabel}
-            onDismiss={() => setActiveHoliday(null)}
-          />
-
-          <PageCurlAccent />
         </Pressable>
       </View>
+
+      <CalendarTooltip
+        item={activeItem}
+        cardWidth={cardWidth}
+        onDismiss={() => setActiveItem(null)}
+      />
     </View>
   );
 };

@@ -77,11 +77,8 @@ const PunchInScreen = () => {
             month={data.selectedMonth.month}
             monthlySummary={data.calendarSummary}
             holidayLookup={data.holidayLookup}
-            employeeDob={
-              data.employee?.dob ||
-              data.employee?.date_of_birth ||
-              data.employee?.birth_date
-            }
+            departmentMembers={data.departmentMembers}
+            employee={data.employee}
             onPrevMonth={data.goToPreviousMonth}
             onNextMonth={data.goToNextMonth}
           />

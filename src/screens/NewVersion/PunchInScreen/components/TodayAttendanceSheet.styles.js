@@ -10,12 +10,6 @@ export default StyleSheet.create({
     paddingRight: 52,
     marginBottom: 8,
   },
-  handleBar: {
-    width: 36,
-    height: 3.5,
-    borderRadius: 2,
-    backgroundColor: '#2D4BA8',
-  },
   title: {
     fontFamily: 'Poppins_600SemiBold',
     fontSize: 14.5,

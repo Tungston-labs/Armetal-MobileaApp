@@ -74,6 +74,67 @@ export const buildHolidayLookup = (holidayList = []) => {
   return lookup;
 };
 
+const parseDobMonthDay = (dobString) => {
+  if (!dobString || typeof dobString !== 'string') return null;
+  const parts = dobString.split('T')[0].split('-');
+  if (parts.length !== 3) return null;
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
+  if (!month || !day) return null;
+  return { monthIndex: month - 1, day };
+};
+
+const buildBirthdayLookup = (
+  year,
+  monthIndex,
+  departmentBirthdays = [],
+  departmentMembers = [],
+  employee = null,
+) => {
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const byIso = {};
+  const seenKeys = new Set();
+
+  const addEntry = (id, name, dobStr) => {
+    const parsed = parseDobMonthDay(dobStr);
+    if (!parsed || parsed.monthIndex !== monthIndex) return;
+    const day = Math.min(parsed.day, daysInMonth);
+    const iso = toIsoDate(year, monthIndex, day);
+    const displayName = name || 'Team Member';
+    const dedupeKey = `${iso}:${id ?? displayName.toLowerCase()}`;
+    if (seenKeys.has(dedupeKey)) return;
+    seenKeys.add(dedupeKey);
+    if (!byIso[iso]) byIso[iso] = [];
+    byIso[iso].push(displayName);
+  };
+
+  if (Array.isArray(departmentBirthdays)) {
+    departmentBirthdays.forEach((item) => {
+      addEntry(item?.employee_id ?? item?.id, item?.name, item?.dob || item?.date);
+    });
+  }
+
+  if (Array.isArray(departmentMembers)) {
+    departmentMembers.forEach((member) => {
+      addEntry(
+        member?.id,
+        member?.name,
+        member?.dob || member?.date_of_birth || member?.birth_date,
+      );
+    });
+  }
+
+  if (employee) {
+    addEntry(
+      employee?.id,
+      employee?.name,
+      employee?.dob || employee?.date_of_birth || employee?.birth_date,
+    );
+  }
+
+  return byIso;
+};
+
 const buildStatusLookup = (summaryData, holidayLookup = {}, todayIso = '') => {
   const map = {};
 
@@ -109,29 +170,25 @@ const buildStatusLookup = (summaryData, holidayLookup = {}, todayIso = '') => {
   return map;
 };
 
-const parseDobMonthDay = (dobString) => {
-  if (!dobString || typeof dobString !== 'string') return null;
-  const parts = dobString.split('T')[0].split('-');
-  if (parts.length !== 3) return null;
-  const month = parseInt(parts[1], 10);
-  const day = parseInt(parts[2], 10);
-  if (!month || !day) return null;
-  return { monthIndex: month - 1, day };
-};
-
 export const buildCalendarWeeks = (
   year,
   monthIndex,
   summaryData,
   holidayLookup = {},
-  employeeDob = null,
+  { departmentBirthdays = [], departmentMembers = [], employee = null } = {},
 ) => {
   const now = new Date();
   const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
   const statusMap = buildStatusLookup(summaryData, holidayLookup, todayIso);
+  const birthdayMap = buildBirthdayLookup(
+    year,
+    monthIndex,
+    departmentBirthdays,
+    departmentMembers,
+    employee,
+  );
   const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
   const firstWeekdayMonStart = (new Date(year, monthIndex, 1).getDay() + 6) % 7;
-  const birthday = parseDobMonthDay(employeeDob);
 
   const cells = [];
   for (let i = 0; i < firstWeekdayMonStart; i += 1) {
@@ -142,10 +199,8 @@ export const buildCalendarWeeks = (
     const iso = toIsoDate(year, monthIndex, day);
     const status = statusMap[iso] || null;
     const isToday = iso === todayIso;
-    const isBirthday =
-      Boolean(birthday) &&
-      birthday.monthIndex === monthIndex &&
-      birthday.day === day;
+    const birthdayNames = birthdayMap[iso] || [];
+    const isBirthday = birthdayNames.length > 0;
 
     const holidayInfo =
       status === 'holiday'
@@ -159,6 +214,7 @@ export const buildCalendarWeeks = (
       status,
       isToday,
       isBirthday,
+      birthdayNames,
       holidayInfo,
     });
   }
