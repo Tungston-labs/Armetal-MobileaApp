@@ -1,0 +1,232 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import authAxios from '@/src/utils/authAxios';
+import { normalizeMediaUri } from '@/src/utils/mediaSource';
+import useRefreshOnReconnect from '@/src/hooks/useRefreshOnReconnect';
+import {
+  buildHolidayLookup,
+  formatHours,
+  formatTime,
+} from '../utils/attendanceHelpers';
+import usePunchAction from './usePunchAction';
+
+export default function usePunchInData() {
+  const mediaToken = useSelector((state) => state.auth.accessToken);
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  const [employee, setEmployee] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [sessions, setSessions] = useState([]);
+  const [totalHours, setTotalHours] = useState('00:00 Hrs');
+  const [thisMonthSummary, setThisMonthSummary] = useState(null);
+  const [calendarSummary, setCalendarSummary] = useState(null);
+  const [holidayLookup, setHolidayLookup] = useState({});
+  const [pendingLeaves, setPendingLeaves] = useState(0);
+  const [punchedIn, setPunchedIn] = useState(false);
+  const [showDisclosure, setShowDisclosure] = useState(false);
+  const [companyLogoUri, setCompanyLogoUri] = useState(null);
+  const [companyLogoSvgXml, setCompanyLogoSvgXml] = useState(null);
+  const [profileImageFailed, setProfileImageFailed] = useState(false);
+  const [currentTime, setCurrentTime] = useState(() => new Date());
+  const [selectedMonth, setSelectedMonth] = useState({
+    year: currentYear,
+    month: currentMonth,
+  });
+  const selectedMonthRef = useRef(selectedMonth);
+  selectedMonthRef.current = selectedMonth;
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const fetchEmployeeProfile = useCallback(async () => {
+    const profileRes = await authAxios.get('/profile/');
+    const profile = profileRes.data;
+    setEmployee(profile);
+    setCompanyLogoUri(normalizeMediaUri(profile?.company_logo));
+    setCompanyLogoSvgXml(null);
+    setProfileImageFailed(false);
+    return profile;
+  }, []);
+
+  const fetchTodayAttendance = useCallback(async () => {
+    try {
+      const res = await authAxios.get('/attendance/today/');
+      const data = res.data || {};
+      const nextSessions = data.sessions || [];
+      setSessions(nextSessions);
+      setTotalHours(formatHours(data.total_hours));
+
+      if (nextSessions.length > 0) {
+        const last = nextSessions[nextSessions.length - 1];
+        setPunchedIn(Boolean(last?.time_in && !last?.time_out));
+      }
+    } catch (err) {
+      console.log('Failed to fetch today attendance:', err?.message || err);
+    }
+  }, []);
+
+  const fetchMonthlySummary = useCallback(
+    async (year = currentYear, month = currentMonth) => {
+      try {
+        const isCurrentMonth = year === currentYear && month === currentMonth;
+        const response = await authAxios.get(
+          '/employee-monthly-summary/',
+          isCurrentMonth ? undefined : { params: { year, month: month + 1 } },
+        );
+        const data = response.data || null;
+        setCalendarSummary(data);
+        if (isCurrentMonth) {
+          setThisMonthSummary(data);
+        }
+      } catch (error) {
+        console.log('Failed to fetch day status:', error?.message || error);
+        setCalendarSummary(null);
+      }
+    },
+    [currentMonth, currentYear],
+  );
+
+  const fetchHolidays = useCallback(async () => {
+    try {
+      const res = await authAxios.get('/holidays/employee/');
+      const list = res.data?.results ?? res.data ?? [];
+      setHolidayLookup(buildHolidayLookup(list));
+    } catch (error) {
+      console.log('Failed to fetch holidays:', error?.message || error);
+    }
+  }, []);
+
+  const fetchLeaveCount = useCallback(async () => {
+    try {
+      const res = await authAxios.get('/leave/summary/');
+      setPendingLeaves(res.data?.total_leave || 0);
+    } catch (_err) {
+      // Optional badge count
+    }
+  }, []);
+
+  const initializeHomeData = useCallback(
+    async ({ showLoader = false } = {}) => {
+      if (showLoader) setLoading(true);
+      try {
+        const storedPunch = await AsyncStorage.getItem('punchedIn');
+        setPunchedIn(storedPunch === 'true');
+
+        await Promise.allSettled([
+          fetchEmployeeProfile(),
+          fetchTodayAttendance(),
+          fetchMonthlySummary(
+            selectedMonthRef.current.year,
+            selectedMonthRef.current.month,
+          ),
+          fetchHolidays(),
+          fetchLeaveCount(),
+        ]);
+      } catch (err) {
+        console.log('INIT ERROR:', err);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [
+      fetchEmployeeProfile,
+      fetchHolidays,
+      fetchLeaveCount,
+      fetchMonthlySummary,
+      fetchTodayAttendance,
+    ],
+  );
+
+  useEffect(() => {
+    initializeHomeData({ showLoader: true });
+  }, [initializeHomeData]);
+
+  useRefreshOnReconnect(() => initializeHomeData({ showLoader: false }));
+
+  useEffect(() => {
+    const loadCompanyLogoSvg = async () => {
+      if (!companyLogoUri?.toLowerCase().endsWith('.svg')) {
+        setCompanyLogoSvgXml(null);
+        return;
+      }
+      try {
+        const response = await authAxios.get(companyLogoUri, {
+          responseType: 'text',
+        });
+        setCompanyLogoSvgXml(response.data);
+      } catch (error) {
+        console.log('Company logo SVG load failed', error?.message || error);
+        setCompanyLogoSvgXml(null);
+      }
+    };
+    loadCompanyLogoSvg();
+  }, [companyLogoUri]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await initializeHomeData({ showLoader: false });
+    setRefreshing(false);
+  }, [initializeHomeData]);
+
+  const changeMonth = useCallback(
+    (delta) => {
+      setSelectedMonth((prev) => {
+        const nextDate = new Date(prev.year, prev.month + delta, 1);
+        const year = nextDate.getFullYear();
+        const month = nextDate.getMonth();
+        fetchMonthlySummary(year, month);
+        return { year, month };
+      });
+    },
+    [fetchMonthlySummary],
+  );
+
+  const { punching, handlePunch } = usePunchAction({
+    employee,
+    fetchEmployeeProfile,
+    fetchTodayAttendance,
+    fetchMonthlySummary,
+    selectedMonthRef,
+    setPunchedIn,
+  });
+
+  const latestSession =
+    Array.isArray(sessions) && sessions.length > 0
+      ? sessions[sessions.length - 1]
+      : null;
+
+  return {
+    employee,
+    mediaToken,
+    loading,
+    refreshing,
+    onRefresh,
+    punching,
+    punchedIn,
+    showDisclosure,
+    setShowDisclosure,
+    companyLogoUri,
+    companyLogoSvgXml,
+    setCompanyLogoUri,
+    profileImageFailed,
+    setProfileImageFailed,
+    monthlySummary: thisMonthSummary,
+    calendarSummary,
+    holidayLookup,
+    pendingLeaves,
+    selectedMonth,
+    goToPreviousMonth: () => changeMonth(-1),
+    goToNextMonth: () => changeMonth(1),
+    totalHours,
+    checkInTime: formatTime(sessions[0]?.time_in),
+    checkOutTime: formatTime(latestSession?.time_out),
+    currentTime,
+    handlePunch,
+  };
+}

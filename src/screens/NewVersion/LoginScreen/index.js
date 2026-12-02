@@ -25,13 +25,18 @@ const LoginScreen = () => {
     }
     try {
       setLoading(true);
-      const { data } = await axios.post(`${BASE_URL}/api/token/`, { username, password });
+      const { data } = await axios.post(`${BASE_URL}/api/token/`, {
+        username: username.trim(),
+        password,
+      });
       const { access, refresh, user } = data;
       if (!user) throw new Error('User data missing in login response');
 
       await AsyncStorage.setItem('accessToken', access);
       await AsyncStorage.setItem('refreshToken', refresh);
-      await AsyncStorage.setItem('country', user.company.country);
+      if (user?.company?.country) {
+        await AsyncStorage.setItem('country', String(user.company.country));
+      }
       dispatch(setTokens({ access, refresh }));
     } catch (error) {
       Toast.show({

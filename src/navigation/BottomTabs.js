@@ -10,7 +10,7 @@ import CustomTabBar from "./CustomTabBar";
 const Tab = createBottomTabNavigator();
 
 export default function BottomTabs() {
-  const rootNavigation = useNavigation(); // root stack (has TaskModal)
+  const rootNavigation = useNavigation();
 
   return (
     <Tab.Navigator
@@ -25,7 +25,7 @@ export default function BottomTabs() {
                 screen: "ReimbursementFormScreen",
               });
             } else {
-              rootNavigation.navigate("TaskModal");
+              rootNavigation.navigate("LeaveRequestFormScreen");
             }
           }}
         />
