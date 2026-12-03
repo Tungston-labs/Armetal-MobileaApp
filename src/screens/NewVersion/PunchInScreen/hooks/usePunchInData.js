@@ -67,8 +67,8 @@ export default function usePunchInData() {
         const last = nextSessions[nextSessions.length - 1];
         setPunchedIn(Boolean(last?.time_in && !last?.time_out));
       }
-    } catch (err) {
-      console.log('Failed to fetch today attendance:', err?.message || err);
+    } catch (_err) {
+      // Handled silently on refresh
     }
   }, []);
 
@@ -85,8 +85,7 @@ export default function usePunchInData() {
         if (isCurrentMonth) {
           setThisMonthSummary(data);
         }
-      } catch (error) {
-        console.log('Failed to fetch day status:', error?.message || error);
+      } catch (_error) {
         setCalendarSummary(null);
       }
     },
@@ -98,8 +97,8 @@ export default function usePunchInData() {
       const res = await authAxios.get('/holidays/employee/');
       const list = res.data?.results ?? res.data ?? [];
       setHolidayLookup(buildHolidayLookup(list));
-    } catch (error) {
-      console.log('Failed to fetch holidays:', error?.message || error);
+    } catch (_error) {
+      // Holidays lookup optional fallback
     }
   }, []);
 
@@ -142,8 +141,8 @@ export default function usePunchInData() {
           fetchDepartmentMembers(),
           fetchLeaveCount(),
         ]);
-      } catch (err) {
-        console.log('INIT ERROR:', err);
+      } catch (_err) {
+        // Initialization settles per-request
       } finally {
         setLoading(false);
       }
@@ -175,8 +174,7 @@ export default function usePunchInData() {
           responseType: 'text',
         });
         setCompanyLogoSvgXml(response.data);
-      } catch (error) {
-        console.log('Company logo SVG load failed', error?.message || error);
+      } catch (_error) {
         setCompanyLogoSvgXml(null);
       }
     };

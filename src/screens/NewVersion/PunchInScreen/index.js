@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import LocationDisclosure from '@/src/utils/LocationDisclosure';
 import usePunchInData from './hooks/usePunchInData';
 import HeaderBar from './components/HeaderBar';
 import AttendanceCalendar from './components/AttendanceCalendar';
@@ -17,6 +16,7 @@ import AttendanceSummaryRow from './components/AttendanceSummaryRow';
 import TodayAttendanceSheet from './components/TodayAttendanceSheet';
 import QuickActionsBar from './components/QuickActionsBar';
 import PunchingLoaderOverlay from './components/PunchingLoaderOverlay';
+import LocationDisclosureModal from './components/LocationDisclosureModal';
 import styles from './styles';
 
 const PunchInScreen = () => {
@@ -120,7 +120,7 @@ const PunchInScreen = () => {
         punchedIn={data.punchedIn}
       />
 
-      <LocationDisclosure
+      <LocationDisclosureModal
         visible={data.showDisclosure}
         onAgree={() => {
           data.setShowDisclosure(false);

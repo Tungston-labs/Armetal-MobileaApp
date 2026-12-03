@@ -118,9 +118,7 @@ export default function usePunchAction({
         await stopBackgroundTracking();
         setPunchedIn(false);
       }
-    } catch (error) {
-      console.log('PUNCH ERROR:', error);
-      console.log('SERVER:', error?.response?.data);
+    } catch (_error) {
       Toast.show({
         type: 'error',
         text1: 'Punch Failed',

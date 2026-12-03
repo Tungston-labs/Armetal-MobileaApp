@@ -78,11 +78,7 @@ const ensureForegroundServiceRegistered = () => {
   ReactNativeForegroundService.register({
     config: {
       alert: false,
-      onServiceErrorCallBack: () => {
-        console.log(
-          "[LocationService] Foreground service reported an Android service error",
-        );
-      },
+      onServiceErrorCallBack: () => {},
     },
   });
 
@@ -131,11 +127,6 @@ const handleOfflineReconnect = async () => {
   const delayUntilNext = await getDelayUntilNextUpload(intervalMinutes);
 
   if (delayUntilNext > 0) {
-    console.log(
-      "[LocationService] Reconnect: no missed slots yet. Next capture in",
-      Math.ceil(delayUntilNext / 1000),
-      "seconds",
-    );
     return false;
   }
 
@@ -155,11 +146,7 @@ const handleOfflineReconnect = async () => {
     }
 
     return filledCount > 0;
-  } catch (err) {
-    console.log(
-      "[LocationService] Reconnect backfill failed:",
-      err?.message || err,
-    );
+  } catch (_err) {
     return false;
   }
 };
@@ -175,16 +162,10 @@ export const ensureOfflineSyncListener = () => {
     onReconnect: handleOfflineReconnect,
   });
   offlineSyncListenerStarted = true;
-  console.log("[LocationService] Offline sync listener started");
 
   handleOfflineReconnect()
     .then(() => trySyncQueue())
-    .catch((err) => {
-      console.log(
-        "[LocationService] Initial reconnect sync failed:",
-        err?.message || err,
-      );
-    });
+    .catch(() => {});
 };
 
 export const getCurrentLocation = ({ background = false } = {}) =>
@@ -227,7 +208,6 @@ const requestAndroidPermissions = async ({ includeBackground }) => {
       "granted"
     : true;
 
-  console.log("[Permissions] Android permissions:", JSON.stringify(granted));
   return fineOk && coarseOk && backgroundOk;
 };
 
@@ -280,22 +260,11 @@ export const uploadLocation = async ({
   );
   const intervalMs = getIntervalMs(effectiveIntervalMinutes);
 
-  console.log(
-    "[LocationService] uploadLocation source:",
-    source,
-    "| interval:",
-    effectiveIntervalMinutes,
-    "min",
-    "| background:",
-    background,
-  );
-
   const employeeId = await AsyncStorage.getItem("employeeId");
   const sessionId = await AsyncStorage.getItem("sessionId");
   const punchedIn = await AsyncStorage.getItem("punchedIn");
 
   if (!employeeId || !sessionId || punchedIn !== "true") {
-    console.log("[LocationService] Missing employeeId/sessionId or not punched in");
     return false;
   }
 
@@ -305,11 +274,6 @@ export const uploadLocation = async ({
     );
 
     if (delayUntilNextUpload > 0) {
-      console.log(
-        "[LocationService] Skipping capture. Next capture due in",
-        Math.ceil(delayUntilNextUpload / 1000),
-        "seconds"
-      );
       return false;
     }
   }
@@ -320,8 +284,7 @@ export const uploadLocation = async ({
     try {
       const position = await getCurrentLocation({ background });
       coords = position.coords;
-    } catch (gpsErr) {
-      console.log("[LocationService] GPS error:", gpsErr?.message || gpsErr);
+    } catch (_gpsErr) {
       return false;
     }
   }
@@ -344,7 +307,6 @@ export const uploadLocation = async ({
   });
 
   if (!saved) {
-    console.log("[LocationService] Capture skipped (duplicate slot)");
     return false;
   }
 
@@ -354,21 +316,6 @@ export const uploadLocation = async ({
 
   if (connected) {
     await trySyncQueue();
-    console.log(
-      "[LocationService] Captured and synced:",
-      coords.latitude,
-      coords.longitude,
-      "| at:",
-      capturedAt,
-    );
-  } else {
-    console.log(
-      "[LocationService] Captured offline:",
-      coords.latitude,
-      coords.longitude,
-      "| at:",
-      capturedAt,
-    );
   }
 
   return true;
@@ -407,11 +354,8 @@ const syncForegroundTask = (intervalMinutes) => {
           source: "android-foreground-service",
           background: true,
         });
-      } catch (error) {
-        console.log(
-          "[LocationService] Foreground task error:",
-          error?.message || error,
-        );
+      } catch (_error) {
+        // Ignore foreground task error
       } finally {
         foregroundUploadInFlight = false;
       }
@@ -420,18 +364,10 @@ const syncForegroundTask = (intervalMinutes) => {
       taskId: ANDROID_FOREGROUND_TASK_ID,
       delay: SLEEP_CHUNK_MS,
       onLoop: true,
-      onError: (error) => {
-        console.log(
-          "[LocationService] Foreground loop error:",
-          error?.message || error,
-        );
-      },
+      onError: () => {},
     },
   );
 
-  console.log(
-    `[LocationService] Android foreground task synced for ${normalizeIntervalMinutes(intervalMinutes)} minute tracking`,
-  );
   return true;
 };
 
@@ -459,18 +395,12 @@ const startAndroidForegroundService = async (intervalMinutes) => {
   try {
     if (ReactNativeForegroundService.is_running()) {
       await ReactNativeForegroundService.update(notificationConfig);
-      console.log("[LocationService] Android foreground notification updated");
     } else {
       await ReactNativeForegroundService.start(notificationConfig);
-      console.log("[LocationService] Android foreground service started");
     }
 
     return true;
-  } catch (error) {
-    console.log(
-      "[LocationService] Failed to start Android foreground service:",
-      error?.message || error,
-    );
+  } catch (_error) {
     return false;
   }
 };
@@ -491,12 +421,8 @@ const stopAndroidForegroundService = async () => {
 
     ReactNativeForegroundService.remove_all_tasks();
     await ReactNativeForegroundService.stopAll();
-    console.log("[LocationService] Android foreground service stopped");
-  } catch (error) {
-    console.log(
-      "[LocationService] stopAndroidForegroundService error:",
-      error?.message || error,
-    );
+  } catch (_error) {
+    // Ignore stop error
   }
 };
 
@@ -505,7 +431,7 @@ const configureBackgroundFetch = async (intervalMinutes) => {
 
   if (!backgroundFetchConfigured) {
     try {
-      const status = await BackgroundFetch.configure(
+      await BackgroundFetch.configure(
         {
           minimumFetchInterval: effectiveInterval,
           stopOnTerminate: false,
@@ -519,8 +445,6 @@ const configureBackgroundFetch = async (intervalMinutes) => {
           requiresStorageNotLow: false,
         },
         async (taskId) => {
-          console.log("[BackgroundFetch] Event fired:", taskId);
-
           try {
             const storedInterval = await getStoredIntervalMinutes();
 
@@ -529,35 +453,27 @@ const configureBackgroundFetch = async (intervalMinutes) => {
               source: "background-fetch",
               background: true,
             });
-          } catch (err) {
-            console.log("[BackgroundFetch] Upload error:", err?.message || err);
+          } catch (_err) {
+            // Ignore background upload error
           }
 
           BackgroundFetch.finish(taskId);
         },
         async (taskId) => {
-          console.log("[BackgroundFetch] Timeout:", taskId);
           BackgroundFetch.finish(taskId);
         },
       );
 
       backgroundFetchConfigured = true;
-      console.log("[BackgroundFetch] configure status:", status);
-    } catch (error) {
-      console.log(
-        "[BackgroundFetch] Configure error:",
-        error?.message || error,
-      );
+    } catch (_error) {
       return false;
     }
   }
 
   try {
     await BackgroundFetch.start();
-    console.log("[BackgroundFetch] Started");
     return true;
-  } catch (error) {
-    console.log("[BackgroundFetch] Start error:", error?.message || error);
+  } catch (_error) {
     return false;
   }
 };
@@ -574,17 +490,7 @@ export const startBackgroundTracking = async ({
     intervalMinutes ?? (await getStoredIntervalMinutes()),
   );
 
-  console.log(
-    "[LocationService] startBackgroundTracking employee:",
-    employeeId,
-    "| session:",
-    sessionId,
-    "| interval:",
-    effectiveInterval,
-  );
-
   if (!employeeId || !sessionId) {
-    console.log("[LocationService] Missing employeeId/sessionId");
     return false;
   }
 
@@ -593,7 +499,6 @@ export const startBackgroundTracking = async ({
   });
 
   if (!permissionsGranted) {
-    console.log("[LocationService] Permissions not granted");
     return false;
   }
 
@@ -629,16 +534,10 @@ export const startBackgroundTracking = async ({
 };
 
 export const stopBackgroundTracking = async () => {
-  console.log("[LocationService] stopBackgroundTracking called");
-
   try {
     await BackgroundFetch.stop();
-    console.log("[LocationService] BackgroundFetch stopped");
-  } catch (error) {
-    console.log(
-      "[LocationService] BackgroundFetch.stop error:",
-      error?.message || error,
-    );
+  } catch (_error) {
+    // Ignore stop error
   }
 
   await stopAndroidForegroundService();
@@ -657,12 +556,9 @@ export const backgroundFetchHeadless = async (event) => {
   const isTimeout = event?.timeout;
 
   if (isTimeout) {
-    console.log("[Headless] Timeout:", taskId);
     BackgroundFetch.finish(taskId);
     return;
   }
-
-  console.log("[Headless] Event:", taskId);
 
   try {
     const intervalMinutes = await getStoredIntervalMinutes();
@@ -672,8 +568,8 @@ export const backgroundFetchHeadless = async (event) => {
       source: "headless-background-fetch",
       background: true,
     });
-  } catch (error) {
-    console.log("[Headless] Upload error:", error?.message || error);
+  } catch (_error) {
+    // Ignore headless upload error
   }
 
   BackgroundFetch.finish(taskId);
