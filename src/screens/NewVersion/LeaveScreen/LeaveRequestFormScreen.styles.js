@@ -1,0 +1,162 @@
+import { StyleSheet } from 'react-native';
+
+export default StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  flex: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 20,
+    paddingBottom: 24,
+  },
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 22,
+  },
+  statCardPending: {
+    flex: 1,
+    backgroundColor: '#FFF3E4',
+    borderRadius: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    marginRight: 10,
+  },
+  statCardLop: {
+    flex: 1,
+    backgroundColor: '#FDECEC',
+    borderRadius: 10,
+    paddingVertical: 14,
+    paddingHorizontal: 10,
+    alignItems: 'center',
+    marginLeft: 10,
+  },
+  statLabel: {
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 12,
+    color: '#1F2937',
+  },
+  statValue: {
+    fontFamily: 'Poppins_600SemiBold',
+    fontSize: 17,
+    color: '#111827',
+    marginTop: 4,
+  },
+  dateRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 18,
+  },
+  dateColLeft: {
+    flex: 1,
+    marginRight: 8,
+  },
+  dateColRight: {
+    flex: 1,
+    marginLeft: 8,
+  },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 7,
+  },
+  label: {
+    fontFamily: 'Poppins_500Medium',
+    fontSize: 12.5,
+    color: '#1F2937',
+  },
+  sessionChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#EEF2FF',
+    borderRadius: 6,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  sessionChipText: {
+    fontFamily: 'Poppins_500Medium',
+    fontSize: 10,
+    color: '#3250B5',
+    marginRight: 2,
+  },
+  ccToggleText: {
+    fontFamily: 'Poppins_500Medium',
+    fontSize: 11,
+    color: '#3250B5',
+  },
+  inputBox: {
+    height: 46,
+    backgroundColor: '#F4F5F7',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  inputValue: {
+    flex: 1,
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 12.5,
+    color: '#111827',
+  },
+  placeholderText: {
+    color: '#9CA3AF',
+  },
+  fieldBlock: {
+    marginBottom: 18,
+  },
+  reasonBox: {
+    height: 150,
+    backgroundColor: '#F4F5F7',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  reasonInput: {
+    flex: 1,
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 12.5,
+    color: '#111827',
+    textAlignVertical: 'top',
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    backgroundColor: '#FFFFFF',
+  },
+  trashButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1.2,
+    borderColor: '#EF4444',
+    backgroundColor: '#FFF5F5',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+  applyButton: {
+    flex: 1,
+    height: 46,
+    borderRadius: 10,
+    backgroundColor: '#2D4BA8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  applyButtonDisabled: {
+    opacity: 0.65,
+  },
+  applyText: {
+    fontFamily: 'Poppins_600SemiBold',
+    fontSize: 14,
+    color: '#FFFFFF',
+  },
+});

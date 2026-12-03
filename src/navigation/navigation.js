@@ -10,7 +10,7 @@ import PunchinScreen from "../screens/OldVersion/punch-in-screen";
 import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
 import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
 import DepartmentScreen from "../screens/OldVersion/department-screen";
-import LeaveRequestFormScreen from "../screens/OldVersion/LeaveRequestForm-screen";
+import LeaveRequestFormScreen from "../screens/NewVersion/LeaveScreen/LeaveRequestFormScreen";
 
 import ProfileScreen from "../screens/NewVersion/ProfileScreen/ProfileScreen";
 import SalarySlipScreen from "../screens/NewVersion/ProfileScreen/SalarySlipScreen";
