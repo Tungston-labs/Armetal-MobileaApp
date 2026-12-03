@@ -1,9 +1,9 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { formatHours, padTwo } from '../utils/attendanceHelpers';
 import styles from './AttendanceSummaryRow.styles';
 
-const AttendanceSummaryRow = ({ monthlySummary, onPressSummary }) => {
+const AttendanceSummaryRow = ({ monthlySummary }) => {
   const stats = [
     {
       label: 'Working Days',
@@ -28,33 +28,38 @@ const AttendanceSummaryRow = ({ monthlySummary, onPressSummary }) => {
   return (
     <View style={styles.section}>
       <View style={styles.headerRow}>
-        <TouchableOpacity
-          activeOpacity={0.75}
-          onPress={onPressSummary}
-          style={styles.titleWrap}
-        >
-          <Text style={styles.title}>Attendance Summary</Text>
-          <Text style={styles.subTitle}>(This Month)</Text>
-        </TouchableOpacity>
+        <View style={styles.titleWrap}>
+          <Text style={styles.title} maxFontSizeMultiplier={1.15}>
+            Attendance Summary
+          </Text>
+          <Text style={styles.subTitle} maxFontSizeMultiplier={1.15}>
+            (This Month)
+          </Text>
+        </View>
 
-        <Text style={styles.hoursText} numberOfLines={1}>
+        <Text
+          style={styles.hoursText}
+          numberOfLines={1}
+          maxFontSizeMultiplier={1.15}
+        >
           Total Work Hours : {totalWorkHours}
         </Text>
       </View>
 
       <View style={styles.cardsRow}>
         {stats.map((item) => (
-          <TouchableOpacity
-            key={item.label}
-            activeOpacity={0.8}
-            onPress={onPressSummary}
-            style={styles.card}
-          >
-            <Text style={styles.cardLabel} numberOfLines={1}>
+          <View key={item.label} style={styles.card}>
+            <Text
+              style={styles.cardLabel}
+              numberOfLines={1}
+              maxFontSizeMultiplier={1.15}
+            >
               {item.label}
             </Text>
-            <Text style={styles.cardValue}>{item.value}</Text>
-          </TouchableOpacity>
+            <Text style={styles.cardValue} maxFontSizeMultiplier={1.15}>
+              {item.value}
+            </Text>
+          </View>
         ))}
       </View>
     </View>

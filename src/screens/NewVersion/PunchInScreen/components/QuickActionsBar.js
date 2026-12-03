@@ -12,6 +12,7 @@ const buildActions = (pendingLeaves) => [
     iconColor: '#1E8E3E',
     textColor: '#1E7E3E',
     badge: pendingLeaves > 0 ? pendingLeaves : null,
+    isTab: true,
     route: 'LeaveStack',
     params: { screen: 'LeaveAllScreen' },
   },
@@ -22,6 +23,7 @@ const buildActions = (pendingLeaves) => [
     bg: '#EAEFF7',
     iconColor: '#2D4BA8',
     textColor: '#1F2937',
+    isTab: true,
     route: 'TaskUpdateScreen',
   },
   {
@@ -40,8 +42,9 @@ const buildActions = (pendingLeaves) => [
     bg: '#FAEBE3',
     iconColor: '#EA580C',
     textColor: '#1F2937',
+    isTab: true,
     route: 'CalendarScreen',
-    params: { openTab: 'reminder' },
+    params: { screen: 'ScheduleReminderScreen' },
   },
   {
     key: 'salary-slip',
@@ -50,7 +53,8 @@ const buildActions = (pendingLeaves) => [
     bg: '#E2F0FA',
     iconColor: '#0284C7',
     textColor: '#1F2937',
-    route: 'SalarySlipScreen',
+    route: 'ProfileScreen',
+    params: { screen: 'SalarySlipScreen' },
   },
   {
     key: 'documents',
@@ -59,7 +63,8 @@ const buildActions = (pendingLeaves) => [
     bg: '#FBF1DB',
     iconColor: '#D97706',
     textColor: '#1F2937',
-    route: 'DocumentsScreen',
+    route: 'ProfileScreen',
+    params: { screen: 'DocumentsScreen' },
   },
   {
     key: 'team',
@@ -86,7 +91,7 @@ const QuickActionsBar = ({ pendingLeaves, onNavigate }) => {
           <TouchableOpacity
             key={item.key}
             activeOpacity={0.8}
-            onPress={() => onNavigate(item.route, item.params || {})}
+            onPress={() => onNavigate(item)}
             style={[styles.pill, { backgroundColor: item.bg }]}
           >
             <Ionicons

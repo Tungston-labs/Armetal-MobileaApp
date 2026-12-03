@@ -7,31 +7,33 @@ export default StyleSheet.create({
   },
   headerRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
     marginBottom: 10,
   },
   titleWrap: {
     flexDirection: 'row',
     alignItems: 'baseline',
     flexShrink: 1,
+    marginRight: 8,
   },
   title: {
     fontFamily: 'Poppins_600SemiBold',
-    fontSize: 13.5,
+    fontSize: 12.5,
     color: '#111827',
   },
   subTitle: {
     fontFamily: 'Poppins_400Regular',
-    fontSize: 11.5,
+    fontSize: 10.5,
     color: '#374151',
     marginLeft: 3,
   },
   hoursText: {
     fontFamily: 'Poppins_600SemiBold',
-    fontSize: 10.5,
+    fontSize: 10,
     color: '#DC2626',
-    marginLeft: 6,
+    flexShrink: 0,
   },
   cardsRow: {
     flexDirection: 'row',

@@ -28,26 +28,59 @@ const formatBirthdayLabel = (item) => {
   return `${names.join(', ')}'s Birthday`;
 };
 
-const CalendarTooltip = ({ item, cardWidth, onDismiss }) => {
+const CalendarTooltip = ({ item, totalRows, cardWidth, onDismiss }) => {
+  const [tooltipWidth, setTooltipWidth] = useState(0);
+
+  useEffect(() => {
+    setTooltipWidth(0);
+  }, [item?.iso]);
+
   if (!item) return null;
 
   const isBirthday = Boolean(item.isBirthday);
   const holidayTitle = item.holidayInfo?.title;
+  const safeCardWidth = cardWidth || 320;
+  const maxTooltipWidth = Math.max(160, safeCardWidth - 20);
 
+  // Banner (44) + body top padding (10) + week header (~22) = 76px to row 0 top
   const rowTop = 76 + item.rowIndex * 35;
-  const topOffset = rowTop + 34;
+  const isLastRow = item.rowIndex >= totalRows - 1;
+  const topOffset = isLastRow ? Math.max(48, rowTop - 48) : rowTop + 34;
 
-  const estimatedWidth = isBirthday ? 195 : 175;
-  const cellWidth = cardWidth > 0 ? (cardWidth - 20) / 7 : 44;
-  const cellLeft = 10 + item.colIndex * cellWidth;
-  const cellCenter = cellLeft + cellWidth * 0.5;
-  const maxLeft = Math.max(10, (cardWidth || 320) - estimatedWidth - 10);
-  const rawLeft = isBirthday ? cellCenter - estimatedWidth * 0.42 : cellLeft;
-  const leftOffset = Math.min(Math.max(10, rawLeft), maxLeft);
+  const cellWidth = (safeCardWidth - 20) / 7;
+  const cellCenter = 10 + (item.colIndex + 0.5) * cellWidth;
+
+  let positionStyle;
+  if (tooltipWidth > 0) {
+    const clampedWidth = Math.min(tooltipWidth, maxTooltipWidth);
+    const maxLeft = Math.max(10, safeCardWidth - clampedWidth - 10);
+    const desiredLeft = isBirthday
+      ? cellCenter - clampedWidth * 0.5
+      : 10 + item.colIndex * cellWidth;
+    positionStyle = {
+      left: Math.min(Math.max(10, desiredLeft), maxLeft),
+      maxWidth: maxTooltipWidth,
+    };
+  } else {
+    positionStyle =
+      item.colIndex >= 4
+        ? { right: 10, maxWidth: maxTooltipWidth }
+        : { left: 10, maxWidth: maxTooltipWidth };
+  }
+
+  const handleLayout = (e) => {
+    const measured = e.nativeEvent.layout.width;
+    if (measured > 0 && Math.abs(measured - tooltipWidth) > 1) {
+      setTooltipWidth(measured);
+    }
+  };
 
   if (isBirthday) {
     return (
-      <View style={[styles.tooltipWrap, { top: topOffset, left: leftOffset }]}>
+      <View
+        onLayout={handleLayout}
+        style={[styles.tooltipWrap, { top: topOffset }, positionStyle]}
+      >
         <TouchableOpacity
           activeOpacity={0.9}
           onPress={onDismiss}
@@ -61,11 +94,19 @@ const CalendarTooltip = ({ item, cardWidth, onDismiss }) => {
             />
           </View>
           <View style={{ flexShrink: 1 }}>
-            <Text style={styles.birthdayTooltipText} numberOfLines={2}>
+            <Text
+              style={styles.birthdayTooltipText}
+              numberOfLines={2}
+              maxFontSizeMultiplier={1.15}
+            >
               {formatBirthdayLabel(item)}
             </Text>
             {holidayTitle ? (
-              <Text style={styles.birthdayTooltipSub} numberOfLines={1}>
+              <Text
+                style={styles.birthdayTooltipSub}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.15}
+              >
                 {holidayTitle}
               </Text>
             ) : null}
@@ -76,13 +117,20 @@ const CalendarTooltip = ({ item, cardWidth, onDismiss }) => {
   }
 
   return (
-    <View style={[styles.tooltipWrap, { top: topOffset, left: leftOffset }]}>
+    <View
+      onLayout={handleLayout}
+      style={[styles.tooltipWrap, { top: topOffset }, positionStyle]}
+    >
       <TouchableOpacity
         activeOpacity={0.9}
         onPress={onDismiss}
         style={styles.holidayTooltipCard}
       >
-        <Text style={styles.holidayTooltipText} numberOfLines={2}>
+        <Text
+          style={styles.holidayTooltipText}
+          numberOfLines={2}
+          maxFontSizeMultiplier={1.15}
+        >
           {holidayTitle || 'Holiday'}
         </Text>
       </TouchableOpacity>
@@ -195,6 +243,7 @@ const AttendanceCalendar = ({
 
       <CalendarTooltip
         item={activeItem}
+        totalRows={weeks.length}
         cardWidth={cardWidth}
         onDismiss={() => setActiveItem(null)}
       />

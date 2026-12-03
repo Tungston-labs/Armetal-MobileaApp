@@ -190,11 +190,10 @@ export default StyleSheet.create({
   birthdayTooltipCard: {
     backgroundColor: '#F26513',
     borderRadius: 8,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 9,
     flexDirection: 'row',
     alignItems: 'center',
-    maxWidth: 230,
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
@@ -208,11 +207,11 @@ export default StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 9,
+    marginRight: 8,
   },
   birthdayTooltipText: {
     fontFamily: 'Poppins_500Medium',
-    fontSize: 12.5,
+    fontSize: 12,
     color: '#FFFFFF',
     flexShrink: 1,
   },
@@ -227,7 +226,6 @@ export default StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    maxWidth: 220,
     elevation: 8,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 3 },
@@ -236,7 +234,7 @@ export default StyleSheet.create({
   },
   holidayTooltipText: {
     fontFamily: 'Poppins_500Medium',
-    fontSize: 12.5,
+    fontSize: 12,
     color: '#FFFFFF',
   },
 });
