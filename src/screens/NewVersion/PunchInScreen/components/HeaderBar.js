@@ -40,7 +40,7 @@ const HeaderBar = ({
         ) : (
           <Image
             source={FALLBACK_LOGO}
-            style={styles.logoImage}
+            style={styles.fallbackLogo}
             resizeMode="contain"
           />
         )}

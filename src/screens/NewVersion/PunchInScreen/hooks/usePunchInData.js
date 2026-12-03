@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector } from 'react-redux';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import axios from 'axios';
 import authAxios from '@/src/utils/authAxios';
 import { normalizeMediaUri } from '@/src/utils/mediaSource';
 import useRefreshOnReconnect from '@/src/hooks/useRefreshOnReconnect';
@@ -164,8 +165,20 @@ export default function usePunchInData() {
   useRefreshOnReconnect(() => initializeHomeData({ showLoader: false }));
 
   useEffect(() => {
+    const normalizeWhiteSvgForLightHeader = (xml) => {
+      if (typeof xml !== 'string') return null;
+      const hasDarkColor =
+        /(fill|stroke)\s*=\s*["']#(?!f{3,6}\b)[0-9a-fA-F]{3,6}["']/i.test(xml);
+      if (hasDarkColor) return xml;
+      return xml.replace(
+        /(fill|stroke)\s*=\s*["'](#fff(?:fff)?|white)["']/gi,
+        '$1="#1E293B"',
+      );
+    };
+
     const loadCompanyLogoSvg = async () => {
-      if (!companyLogoUri?.toLowerCase().endsWith('.svg')) {
+      const cleanPath = companyLogoUri?.split('?')[0]?.toLowerCase();
+      if (!cleanPath?.endsWith('.svg')) {
         setCompanyLogoSvgXml(null);
         return;
       }
@@ -173,9 +186,16 @@ export default function usePunchInData() {
         const response = await authAxios.get(companyLogoUri, {
           responseType: 'text',
         });
-        setCompanyLogoSvgXml(response.data);
+        setCompanyLogoSvgXml(normalizeWhiteSvgForLightHeader(response.data));
       } catch (_error) {
-        setCompanyLogoSvgXml(null);
+        try {
+          const publicRes = await axios.get(companyLogoUri, {
+            responseType: 'text',
+          });
+          setCompanyLogoSvgXml(normalizeWhiteSvgForLightHeader(publicRes.data));
+        } catch (_fallbackErr) {
+          setCompanyLogoSvgXml(null);
+        }
       }
     };
     loadCompanyLogoSvg();
