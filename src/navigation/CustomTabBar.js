@@ -25,9 +25,8 @@ const SHOW_LABEL = true; // set false to hide the active label
 
 // Tab names or screen names (inside stacks) where the plus button is hidden
 const HIDE_PLUS_ON = [
-  // 'TaskUpdateScreen',
-  // 'LeaveDetails',
-  // 'ReimbursementDetails',
+  'PunchinStack',
+  'PunchinScreen',
 ];
 const SHOW_PLUS_ONLY_ON = {
   CalendarScreen: 'ScheduleReminderScreen',

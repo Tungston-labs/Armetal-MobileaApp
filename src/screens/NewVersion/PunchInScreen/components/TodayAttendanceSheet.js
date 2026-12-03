@@ -17,6 +17,7 @@ const TodayAttendanceSheet = ({
   totalHours,
   checkOutTime,
   punchedIn,
+  punchFeedback,
   onPressDetails,
   onSwipeSuccess,
 }) => (
@@ -39,6 +40,7 @@ const TodayAttendanceSheet = ({
     <View style={styles.swipeSection}>
       <PunchSwipeButton
         punchedIn={punchedIn}
+        punchFeedback={punchFeedback}
         onSwipeSuccess={onSwipeSuccess}
       />
     </View>

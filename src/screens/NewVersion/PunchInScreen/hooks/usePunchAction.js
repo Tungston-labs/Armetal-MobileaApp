@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Toast from 'react-native-toast-message';
 import authAxios from '@/src/utils/authAxios';
@@ -20,6 +20,26 @@ export default function usePunchAction({
   setPunchedIn,
 }) {
   const [punching, setPunching] = useState(false);
+  const [punchFeedback, setPunchFeedback] = useState(null);
+  const feedbackTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const triggerFeedback = useCallback((action) => {
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+    }
+    setPunchFeedback(action);
+    feedbackTimerRef.current = setTimeout(() => {
+      setPunchFeedback(null);
+    }, 2000);
+  }, []);
 
   const resolveActiveEmployee = useCallback(async () => {
     if (employee?.id) return employee;
@@ -94,6 +114,7 @@ export default function usePunchAction({
           ['punchedIn', 'true'],
         ]);
         setPunchedIn(true);
+        triggerFeedback('punch_in');
 
         const trackingStarted = await startBackgroundTracking({
           employeeId: activeEmployee.id,
@@ -117,6 +138,7 @@ export default function usePunchAction({
       if (res.data?.action === 'punch_out') {
         await stopBackgroundTracking();
         setPunchedIn(false);
+        triggerFeedback('punch_out');
       }
     } catch (_error) {
       Toast.show({
@@ -134,7 +156,8 @@ export default function usePunchAction({
     resolveActiveEmployee,
     selectedMonthRef,
     setPunchedIn,
+    triggerFeedback,
   ]);
 
-  return { punching, handlePunch };
+  return { punching, punchFeedback, handlePunch };
 }

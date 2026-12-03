@@ -1,11 +1,18 @@
+import { Platform } from 'react-native';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import Toast from 'react-native-toast-message';
 
-const handleGeneratePDF = async (payslip) => {
-  console.log('Payslip data:', payslip);
+// Helvetica (WinAnsi) can't encode every character, so clean strings first
+const safe = (v) =>
+  String(v ?? '')
+    .replace(/₹/g, 'Rs. ')
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .replace(/[^\x20-\x7E\xA0-\xFF]/g, '?');
 
+const handleGeneratePDF = async (payslip) => {
   try {
     const pdfDoc = await PDFDocument.create();
     const page = pdfDoc.addPage([595.28, 841.89]); // A4
@@ -21,16 +28,14 @@ const handleGeneratePDF = async (payslip) => {
 
     const logoSize = 50;
     const logoX = 50;
-    let logoY = y - logoSize;
+    const logoY = y - logoSize;
 
     // Logo: give up after 5s so an unreachable host can't hang the download
     if (company.logo_url) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
         const res = await fetch(company.logo_url, { signal: controller.signal });
-        clearTimeout(timer);
-
         const logoBytes = await res.arrayBuffer();
         const isPng = company.logo_url.toLowerCase().includes('.png');
         const logoImage = isPng
@@ -39,13 +44,15 @@ const handleGeneratePDF = async (payslip) => {
         page.drawImage(logoImage, { x: logoX, y: logoY, width: logoSize, height: logoSize });
       } catch (err) {
         console.warn('Could not load company logo:', err);
+      } finally {
+        clearTimeout(timer);
       }
     }
 
     const textX = logoX + logoSize + 15;
     let textY = y - 10;
 
-    page.drawText(company.name || 'Company Name Pvt. Ltd.', {
+    page.drawText(safe(company.name || 'Company Name Pvt. Ltd.'), {
       x: textX,
       y: textY,
       size: 18,
@@ -55,12 +62,20 @@ const handleGeneratePDF = async (payslip) => {
 
     textY -= 18;
     if (company.address)
-      page.drawText(company.address, { x: textX, y: textY, size: 10, font, color: rgb(0.3, 0.3, 0.3) });
+      page.drawText(safe(company.address), {
+        x: textX,
+        y: textY,
+        size: 10,
+        font,
+        color: rgb(0.3, 0.3, 0.3),
+      });
 
     textY -= 14;
     if (company.email || company.contact_number)
       page.drawText(
-        `${company.email || ''} ${company.contact_number ? '| ' + company.contact_number : ''}`,
+        safe(
+          `${company.email || ''} ${company.contact_number ? '| ' + company.contact_number : ''}`
+        ),
         { x: textX, y: textY, size: 10, font, color: rgb(0.3, 0.3, 0.3) }
       );
 
@@ -74,7 +89,7 @@ const handleGeneratePDF = async (payslip) => {
     });
     y -= 20;
 
-    page.drawText(`Payslip for ${payslip.month} ${payslip.year}`, {
+    page.drawText(safe(`Payslip for ${payslip.month} ${payslip.year}`), {
       x: 50,
       y,
       size: 13,
@@ -107,7 +122,7 @@ const handleGeneratePDF = async (payslip) => {
     const paddingLeft = 15;
     let dy = y - 20;
     details.forEach((line) => {
-      page.drawText(line, { x: boxX + paddingLeft, y: dy, size: 10.5, font });
+      page.drawText(safe(line), { x: boxX + paddingLeft, y: dy, size: 10.5, font });
       dy -= 13;
     });
 
@@ -143,14 +158,14 @@ const handleGeneratePDF = async (payslip) => {
       const e = earnings[i];
       const d = deductions[i];
       if (e)
-        page.drawText(`${e.label}: ${toRs(e.amount)}`, {
+        page.drawText(safe(`${e.label}: ${toRs(e.amount)}`), {
           x: boxX + paddingLeft,
           y: tableY,
           size: 10.5,
           font,
         });
       if (d)
-        page.drawText(`${d.label}: ${toRs(d.value ?? d.amount)}`, {
+        page.drawText(safe(`${d.label}: ${toRs(d.value ?? d.amount)}`), {
           x: boxX + boxWidth / 2 + paddingLeft,
           y: tableY,
           size: 10.5,
@@ -171,13 +186,13 @@ const handleGeneratePDF = async (payslip) => {
 
     let summaryY = y;
     summary.forEach((line) => {
-      page.drawText(line, { x: boxX + paddingLeft, y: summaryY, size: 10.5, font });
+      page.drawText(safe(line), { x: boxX + paddingLeft, y: summaryY, size: 10.5, font });
       summaryY -= 13;
     });
 
     y = summaryY - 20;
 
-    const netPayText = `Net Pay: ${toRs(payslip.net_pay)}`;
+    const netPayText = safe(`Net Pay: ${toRs(payslip.net_pay)}`);
     const netPayWidth = fontBold.widthOfTextAtSize(netPayText, 12);
     page.drawText(netPayText, {
       x: 45 + (width - 90 - netPayWidth) / 2,
@@ -187,20 +202,37 @@ const handleGeneratePDF = async (payslip) => {
       color: rgb(0, 0.4, 0),
     });
 
-    console.log('PDF built, saving...');
+    // ---------- Save / share ----------
     const base64Data = await pdfDoc.saveAsBase64();
-    console.log('base64 length:', base64Data.length);
 
-    const fileName = `Payslip_${payslip.month}_${payslip.year}.pdf`;
+    const fileName = safe(`Payslip_${payslip.month}_${payslip.year}.pdf`);
     const fileUri = `${FileSystem.documentDirectory}${fileName}`;
 
     await FileSystem.writeAsStringAsync(fileUri, base64Data, { encoding: 'base64' });
-    console.log('saved to:', fileUri);
 
-    const canShare = await Sharing.isAvailableAsync();
-    console.log('sharing available:', canShare);
+    // Android: let the user pick a folder (e.g. Downloads) and save a real copy there
+    if (Platform.OS === 'android') {
+      try {
+        const SAF = FileSystem.StorageAccessFramework;
+        const perm = await SAF.requestDirectoryPermissionsAsync();
+        if (perm.granted) {
+          const destUri = await SAF.createFileAsync(
+            perm.directoryUri,
+            fileName.replace(/\.pdf$/i, ''),
+            'application/pdf'
+          );
+          await FileSystem.writeAsStringAsync(destUri, base64Data, { encoding: 'base64' });
+          Toast.show({ type: 'success', text1: 'Payslip saved', text2: fileName });
+          return;
+        }
+        // user cancelled the folder picker -> fall through to the share sheet
+      } catch (e) {
+        console.warn('SAF save failed, falling back to share:', e);
+      }
+    }
 
-    if (canShare) {
+    // iOS, or Android fallback: share sheet ("Save to Files", Drive, WhatsApp, etc.)
+    if (await Sharing.isAvailableAsync()) {
       await Sharing.shareAsync(fileUri, {
         mimeType: 'application/pdf',
         UTI: 'com.adobe.pdf',

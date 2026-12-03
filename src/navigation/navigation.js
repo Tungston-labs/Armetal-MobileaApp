@@ -11,14 +11,14 @@ import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
 import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
 import DepartmentScreen from "../screens/OldVersion/department-screen";
 import LeaveRequestFormScreen from "../screens/NewVersion/LeaveScreen/LeaveRequestFormScreen";
-
-import ProfileScreen from "../screens/NewVersion/ProfileScreen/ProfileScreen";
-import SalarySlipScreen from "../screens/NewVersion/ProfileScreen/SalarySlipScreen";
-import DocumentsScreen from "../screens/OldVersion/Document-screen";
+import ProfileStack from "./ProfileStack";
+// import ProfileScreen from "../screens/NewVersion/ProfileScreen/ProfileScreen";
+// import SalarySlipScreen from "../screens/NewVersion/ProfileScreen/SalarySlipScreen";
+// import DocumentsScreen from "../screens/NewVersion/ProfileScreen/DocumentsScreen";
 import ForgotPasswordScreen from "../screens/NewVersion/LoginScreen/ForgotPasswordScreen";
 import VerificationScreen from "../screens/NewVersion/LoginScreen//OtpScreen";
 import SetNewPasswordScreen from "../screens/NewVersion/LoginScreen/SetNewPasswordScreen";
-import CreateNewPasswordScreen from "../screens/OldVersion/CreateNewPassword-screen";
+// import CreateNewPasswordScreen from "../screens/NewVersion/ProfileScreen/ChangePasswordScreen";
 import TaskModal from "../screens/OldVersion/TaskModal";
 import FullImageViewer from "../screens/OldVersion/Document-screen/FullImageViewer";
 import WorkingDaySummary from "../screens/OldVersion/WorkingDaySummary-screen";
@@ -84,15 +84,17 @@ export default function Navigation() {
             />
             <Stack.Screen name="LeaveStack" component={LeaveStack} />
             <Stack.Screen name="DepartmentScreen" component={DepartmentScreen} />
-            <Stack.Screen name="ProfileScreen" component={ProfileScreen} />
-            <Stack.Screen name="SalarySlipScreen" component={SalarySlipScreen} />
-            <Stack.Screen name="DocumentsScreen" component={DocumentsScreen} />
+            {/* <Stack.Screen name="ProfileScreen" component={ProfileScreen} /> */}
+            {/* <Stack.Screen name="SalarySlipScreen" component={SalarySlipScreen} /> */}
+            {/* <Stack.Screen name="DocumentsScreen" component={DocumentsScreen} /> */}
             <Stack.Screen name="TaskModal" component={TaskModal} />
             <Stack.Screen name="FullImageViewer" component={FullImageViewer} />
-            <Stack.Screen
+            {/* <Stack.Screen
               name="CreateNewPasswordScreen"
               component={CreateNewPasswordScreen}
-            />
+            /> */}
+
+<Stack.Screen name="ProfileScreen" component={ProfileStack} />
           </>
         ) : (
           // Unauthenticated screens

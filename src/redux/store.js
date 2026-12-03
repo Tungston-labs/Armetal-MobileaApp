@@ -6,6 +6,7 @@ import reimbursementReducer from './features/reimbursementSlice';
 import holidayReducer from './features/holidaySlice';
 import taskReducer from './features/taskSlice';  
 import profileReducer from './features/profileSlice'; 
+import documentsReducer from './features/documentsSlice';
 export const store = configureStore({
   reducer: {
     user: userReducer,
@@ -14,5 +15,6 @@ export const store = configureStore({
      holidays: holidayReducer,
        tasks: taskReducer,    
         profile: profileReducer,  
+          documents: documentsReducer, 
   },
 });

@@ -1,5 +1,6 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Dimensions, I18nManager, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   runOnJS,
@@ -15,8 +16,50 @@ const BUTTON_HEIGHT = 50;
 const THUMB_SIZE = 40;
 const LEFT_OFFSET = 5;
 
+const getVisualTheme = (punchedIn, punchFeedback) => {
+  if (punchFeedback === 'punch_in') {
+    return {
+      isSuccess: true,
+      label: 'Punch in success',
+      trackColors: ['#172347', '#2E4BA8'],
+      thumbBg: '#FFFFFF',
+      iconName: 'checkmark',
+      iconColor: '#18254B',
+    };
+  }
+  if (punchFeedback === 'punch_out') {
+    return {
+      isSuccess: true,
+      label: 'Punch out success',
+      trackColors: ['#172347', '#2E4BA8'],
+      thumbBg: '#FFFFFF',
+      iconName: 'checkmark',
+      iconColor: '#18254B',
+    };
+  }
+  if (punchedIn) {
+    return {
+      isSuccess: false,
+      label: 'SWIPE TO PUNCH OUT',
+      trackColors: ['#E4580B', '#F16611'],
+      thumbBg: '#FFFFFF',
+      iconName: 'chevron-forward',
+      iconColor: '#E4580B',
+    };
+  }
+  return {
+    isSuccess: false,
+    label: 'SWIPE TO PUNCH IN',
+    trackColors: ['#29439E', '#3858C8'],
+    thumbBg: '#F16611',
+    iconName: 'chevron-forward',
+    iconColor: '#FFFFFF',
+  };
+};
+
 const PunchSwipeButton = ({
   punchedIn,
+  punchFeedback = null,
   onSwipeSuccess,
   width = DEFAULT_WIDTH,
 }) => {
@@ -24,20 +67,32 @@ const PunchSwipeButton = ({
   const translateX = useSharedValue(0);
   const [swiped, setSwiped] = useState(false);
 
-  const title = punchedIn ? 'SWIPE TO PUNCH OUT' : 'SWIPE TO PUNCH IN';
-  const successTitle = punchedIn ? 'PUNCHED OUT!' : 'PUNCHED IN!';
+  const theme = getVisualTheme(punchedIn, punchFeedback);
 
-  const handleSuccess = useCallback(() => {
+  useEffect(() => {
+    if (punchFeedback) {
+      translateX.value = withSpring(swipeThreshold);
+      setSwiped(false);
+    } else {
+      translateX.value = withSpring(0);
+      setSwiped(false);
+    }
+  }, [punchFeedback, swipeThreshold, translateX]);
+
+  const handleTrigger = useCallback(() => {
     setSwiped(true);
     onSwipeSuccess?.();
 
     setTimeout(() => {
-      translateX.value = withSpring(0);
-      runOnJS(setSwiped)(false);
-    }, 1400);
-  }, [onSwipeSuccess, translateX]);
+      if (!punchFeedback) {
+        translateX.value = withSpring(0);
+        setSwiped(false);
+      }
+    }, 450);
+  }, [onSwipeSuccess, punchFeedback, translateX]);
 
   const panGesture = Gesture.Pan()
+    .enabled(!punchFeedback)
     .onUpdate((event) => {
       const translation = I18nManager.isRTL
         ? -event.translationX
@@ -50,7 +105,7 @@ const PunchSwipeButton = ({
 
       if (shouldTrigger && !swiped) {
         translateX.value = withSpring(swipeThreshold);
-        runOnJS(handleSuccess)();
+        runOnJS(handleTrigger)();
       } else {
         translateX.value = withSpring(0);
       }
@@ -62,36 +117,41 @@ const PunchSwipeButton = ({
 
   return (
     <View style={styles.wrapper}>
-      <View
+      <LinearGradient
+        colors={theme.trackColors}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
         style={[
           styles.track,
           {
             width,
             height: BUTTON_HEIGHT,
             borderRadius: BUTTON_HEIGHT / 2,
-            backgroundColor: '#2D4BA8',
           },
         ]}
       >
-        <Text style={styles.label}>{swiped ? successTitle : title}</Text>
+        <Text style={[styles.label, theme.isSuccess && styles.successLabel]}>
+          {theme.label}
+        </Text>
 
         <GestureDetector gesture={panGesture}>
           <Animated.View
             style={[
               styles.thumb,
+              theme.isSuccess && styles.successThumb,
               {
                 width: THUMB_SIZE,
                 height: THUMB_SIZE,
                 borderRadius: THUMB_SIZE / 2,
-                backgroundColor: '#F16611',
+                backgroundColor: theme.thumbBg,
               },
               animatedThumbStyle,
             ]}
           >
-            <Ionicons name="chevron-forward" size={24} color="#FFFFFF" />
+            <Ionicons name={theme.iconName} size={22} color={theme.iconColor} />
           </Animated.View>
         </GestureDetector>
-      </View>
+      </LinearGradient>
     </View>
   );
 };

@@ -97,6 +97,7 @@ const PunchInScreen = () => {
               totalHours={data.totalHours}
               checkOutTime={data.checkOutTime}
               punchedIn={data.punchedIn}
+              punchFeedback={data.punchFeedback}
               onPressDetails={() => navigation.navigate('AttendanceScreen')}
               onSwipeSuccess={() => {
                 if (!data.punchedIn) {
