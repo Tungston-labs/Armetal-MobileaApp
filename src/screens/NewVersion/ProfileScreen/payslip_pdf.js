@@ -1,10 +1,10 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import * as Sharing from 'expo-sharing';
 import Toast from 'react-native-toast-message';
 
 const handleGeneratePDF = async (payslip) => {
-  console.log(" Payslip data:", payslip);
+  console.log('Payslip data:', payslip);
 
   try {
     const pdfDoc = await PDFDocument.create();
@@ -23,20 +23,29 @@ const handleGeneratePDF = async (payslip) => {
     const logoX = 50;
     let logoY = y - logoSize;
 
+    // Logo: give up after 5s so an unreachable host can't hang the download
     if (company.logo_url) {
       try {
-        const logoBytes = await fetch(company.logo_url).then((res) => res.arrayBuffer());
-        const logoImage = await pdfDoc.embedPng(logoBytes);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        const res = await fetch(company.logo_url, { signal: controller.signal });
+        clearTimeout(timer);
+
+        const logoBytes = await res.arrayBuffer();
+        const isPng = company.logo_url.toLowerCase().includes('.png');
+        const logoImage = isPng
+          ? await pdfDoc.embedPng(logoBytes)
+          : await pdfDoc.embedJpg(logoBytes);
         page.drawImage(logoImage, { x: logoX, y: logoY, width: logoSize, height: logoSize });
       } catch (err) {
-        console.warn(" Could not load company logo:", err);
+        console.warn('Could not load company logo:', err);
       }
     }
 
     const textX = logoX + logoSize + 15;
     let textY = y - 10;
 
-    page.drawText(company.name || "Company Name Pvt. Ltd.", {
+    page.drawText(company.name || 'Company Name Pvt. Ltd.', {
       x: textX,
       y: textY,
       size: 18,
@@ -51,16 +60,20 @@ const handleGeneratePDF = async (payslip) => {
     textY -= 14;
     if (company.email || company.contact_number)
       page.drawText(
-        `${company.email || ""} ${company.contact_number ? "| " + company.contact_number : ""}`,
+        `${company.email || ''} ${company.contact_number ? '| ' + company.contact_number : ''}`,
         { x: textX, y: textY, size: 10, font, color: rgb(0.3, 0.3, 0.3) }
       );
 
     y = Math.min(logoY, textY) - 25;
 
-    page.drawLine({ start: { x: 45, y }, end: { x: width - 45, y }, thickness: 1, color: rgb(0.8, 0.8, 0.8) });
+    page.drawLine({
+      start: { x: 45, y },
+      end: { x: width - 45, y },
+      thickness: 1,
+      color: rgb(0.8, 0.8, 0.8),
+    });
     y -= 20;
 
-  
     page.drawText(`Payslip for ${payslip.month} ${payslip.year}`, {
       x: 50,
       y,
@@ -71,11 +84,11 @@ const handleGeneratePDF = async (payslip) => {
     y -= 30;
 
     const details = [
-      `Employee Name: ${payslip.employee_name || "-"}`,
-      `Employee ID: ${payslip.employee_id || "-"}`,
-      `Department: ${payslip.department || "-"}`,
-      `Designation: ${payslip.designation || "-"}`,
-      `Email: ${payslip.email || "-"}`,
+      `Employee Name: ${payslip.employee_name || '-'}`,
+      `Employee ID: ${payslip.employee_id || '-'}`,
+      `Department: ${payslip.department || '-'}`,
+      `Designation: ${payslip.designation || '-'}`,
+      `Email: ${payslip.email || '-'}`,
     ];
 
     const boxX = 65;
@@ -117,26 +130,41 @@ const handleGeneratePDF = async (payslip) => {
 
     // Table headers
     let tableY = y - 20;
-    page.drawText("Earnings", { x: boxX + paddingLeft, y: tableY, size: 12, font: fontBold });
-    page.drawText("Deductions", { x: boxX + boxWidth / 2 + paddingLeft, y: tableY, size: 12, font: fontBold });
+    page.drawText('Earnings', { x: boxX + paddingLeft, y: tableY, size: 12, font: fontBold });
+    page.drawText('Deductions', {
+      x: boxX + boxWidth / 2 + paddingLeft,
+      y: tableY,
+      size: 12,
+      font: fontBold,
+    });
     tableY -= 20;
 
     for (let i = 0; i < maxRows; i++) {
       const e = earnings[i];
       const d = deductions[i];
       if (e)
-        page.drawText(`${e.label}: ${toRs(e.amount)}`, { x: boxX + paddingLeft, y: tableY, size: 10.5, font });
+        page.drawText(`${e.label}: ${toRs(e.amount)}`, {
+          x: boxX + paddingLeft,
+          y: tableY,
+          size: 10.5,
+          font,
+        });
       if (d)
-        page.drawText(`${d.label}: ${toRs(d.value || d.amount)}`, { x: boxX + boxWidth / 2 + paddingLeft, y: tableY, size: 10.5, font });
+        page.drawText(`${d.label}: ${toRs(d.value ?? d.amount)}`, {
+          x: boxX + boxWidth / 2 + paddingLeft,
+          y: tableY,
+          size: 10.5,
+          font,
+        });
       tableY -= 15;
     }
 
     y -= tableBoxHeight + 20;
 
     const summary = [
-      `Working Days: ${payslip.working_days ?? "-"}`,
-      `Days Present: ${payslip.days_present ?? "-"}`,
-      `LOP Days: ${payslip.lop_days ?? "-"}`,
+      `Working Days: ${payslip.working_days ?? '-'}`,
+      `Days Present: ${payslip.days_present ?? '-'}`,
+      `LOP Days: ${payslip.lop_days ?? '-'}`,
       `Gross Earnings: ${toRs(payslip.gross_earnings)}`,
       `Total Deductions: ${toRs(payslip.total_deductions)}`,
     ];
@@ -159,29 +187,38 @@ const handleGeneratePDF = async (payslip) => {
       color: rgb(0, 0.4, 0),
     });
 
-    
-    const pdfBytes = await pdfDoc.save();
+    console.log('PDF built, saving...');
+    const base64Data = await pdfDoc.saveAsBase64();
+    console.log('base64 length:', base64Data.length);
+
     const fileName = `Payslip_${payslip.month}_${payslip.year}.pdf`;
     const fileUri = `${FileSystem.documentDirectory}${fileName}`;
 
-    const base64Data = btoa(String.fromCharCode(...new Uint8Array(pdfBytes)));
-    await FileSystem.writeAsStringAsync(fileUri, base64Data, { encoding: FileSystem.EncodingType.Base64 });
+    await FileSystem.writeAsStringAsync(fileUri, base64Data, { encoding: 'base64' });
+    console.log('saved to:', fileUri);
 
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(fileUri);
+    const canShare = await Sharing.isAvailableAsync();
+    console.log('sharing available:', canShare);
+
+    if (canShare) {
+      await Sharing.shareAsync(fileUri, {
+        mimeType: 'application/pdf',
+        UTI: 'com.adobe.pdf',
+        dialogTitle: 'Payslip',
+      });
     } else {
       Toast.show({
-        type: "success",
-        text1: "PDF Generated",
+        type: 'success',
+        text1: 'PDF Generated',
         text2: `File saved at: ${fileUri}`,
       });
     }
   } catch (error) {
-    console.error("❌ PDF Generation Error:", error);
+    console.error('PDF Generation Error:', error);
     Toast.show({
-      type: "error",
-      text1: "Error",
-      text2: "Could not generate payslip PDF",
+      type: 'error',
+      text1: 'Error',
+      text2: 'Could not generate payslip PDF',
     });
   }
 };

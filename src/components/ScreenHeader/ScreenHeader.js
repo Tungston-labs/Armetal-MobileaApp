@@ -1,18 +1,54 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StatusBar, StyleSheet } from 'react-native';
+import { View, Text, Image, TouchableOpacity, StatusBar } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import styles from './ScreenHeader.styles';
 
-const ScreenHeader = ({ title, showBack = true, right = null, onBackPress }) => {
+const HEADER_PATTERN = require('../../assets/pattern.png');
+
+/**
+ * Variants
+ *  1. Title only:            <ScreenHeader title="Daily task update" />
+ *  2. Title + extra content: <ScreenHeader title="Leave Request">{stats}{tabs}</ScreenHeader>
+ *  3. Tabs on the bottom edge: <ScreenHeader title="Calendar" flushBottom>{yearTabs}</ScreenHeader>
+ *  4. Without pattern:       <ScreenHeader title="..." showPattern={false} />
+ */
+const ScreenHeader = ({
+  title,
+  showBack = true,
+  right = null,
+  showPattern = true,
+  onBackPress,
+  children,
+  flushBottom = false, // true when tabs should sit on the bottom edge
+}) => {
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
 
   const handleBack = () => (onBackPress ? onBackPress() : navigation.goBack());
+  const hasExtra = !!children;
 
   return (
-    <View style={[styles.header, { height: insets.top + 85 }]}>
+    <View
+      style={[
+        styles.header,
+        hasExtra
+          ? { paddingTop: insets.top + 20 }            // grows with the content
+          : { height: insets.top + 85 },               // fixed height for title-only
+        flushBottom && { paddingBottom: 0 },
+      ]}
+    >
       <StatusBar backgroundColor="#3250B5" barStyle="light-content" />
+
+      {showPattern && (
+        <Image
+          source={HEADER_PATTERN}
+          style={styles.pattern}
+          resizeMode="cover"
+          pointerEvents="none"
+        />
+      )}
 
       <View style={styles.row}>
         {showBack && navigation.canGoBack() && (
@@ -25,29 +61,16 @@ const ScreenHeader = ({ title, showBack = true, right = null, onBackPress }) => 
           </TouchableOpacity>
         )}
 
-        <Text style={styles.title} numberOfLines={1}>{title}</Text>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
 
         {right}
       </View>
+
+      {hasExtra && <View style={styles.extra}>{children}</View>}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  header: {
-    backgroundColor: '#3250B5',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 16,
-    paddingBottom: 20,
-  },
-  row: { flexDirection: 'row', alignItems: 'center' },
-  backBtn: { marginRight: 10 },
-  title: {
-    flex: 1,
-    fontFamily: 'Poppins_500Medium',
-    fontSize: 14,
-    color: '#fff',
-  },
-});
 
 export default ScreenHeader;

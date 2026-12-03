@@ -11,6 +11,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 
 const { width } = Dimensions.get('window');
 const cx = width / 2;
@@ -21,6 +22,16 @@ const DEPTH = 56;        // bottom of the scoop
 const TABS_TOP = 62;     // where the icon row starts
 const TABS_H = 60;       // icon row height (circle + label)
 const SHOW_LABEL = true; // set false to hide the active label
+
+// Tab names or screen names (inside stacks) where the plus button is hidden
+const HIDE_PLUS_ON = [
+  // 'TaskUpdateScreen',
+  // 'LeaveDetails',
+  // 'ReimbursementDetails',
+];
+const SHOW_PLUS_ONLY_ON = {
+  CalendarScreen: 'ScheduleReminderScreen',
+};
 
 const TAB_CONFIG = {
   PunchinStack:       { icon: 'home-outline',          label: 'Home' },
@@ -50,6 +61,15 @@ const CustomTabBar = ({ state, navigation, onPlusPress }) => {
 
   const totalH = TABS_TOP + TABS_H + insets.bottom;
 
+  // Active tab, plus the focused screen inside its stack (if any)
+  const activeTab = state.routes[state.index];
+  const activeScreen = getFocusedRouteNameFromRoute(activeTab) ?? activeTab.name;
+  const onlyScreen = SHOW_PLUS_ONLY_ON[activeTab.name];
+
+const showPlus = onlyScreen
+  ? activeScreen === onlyScreen
+  : !HIDE_PLUS_ON.includes(activeScreen) && !HIDE_PLUS_ON.includes(activeTab.name);
+
   const scoop = `
     C ${cx - 70} ${SHOULDER - 3} ${cx - 62} ${SHOULDER} ${cx - 55} 28
     C ${cx - 48} 46 ${cx - 42} ${DEPTH} ${cx - 24} ${DEPTH}
@@ -76,13 +96,15 @@ const CustomTabBar = ({ state, navigation, onPlusPress }) => {
         <Path d={barPath} fill="#fff" />
       </Svg>
 
-      <TouchableOpacity
-        style={[styles.plusButton, { left: cx - 22 }]}
-        activeOpacity={0.85}
-        onPress={() => onPlusPress?.(state.routes[state.index].name)}
-      >
-        <Ionicons name="add" size={30} color="#fff" />
-      </TouchableOpacity>
+      {showPlus && (
+        <TouchableOpacity
+          style={[styles.plusButton, { left: cx - 22 }]}
+          activeOpacity={0.85}
+          onPress={() => onPlusPress?.(activeTab.name)}
+        >
+          <Ionicons name="add" size={30} color="#fff" />
+        </TouchableOpacity>
+      )}
 
       <View style={[styles.row, { top: TABS_TOP, height: TABS_H }]}>
         {state.routes.map((route, index) => {

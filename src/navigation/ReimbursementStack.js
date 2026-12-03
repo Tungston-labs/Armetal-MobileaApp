@@ -12,7 +12,7 @@ export default function ReimbursementStack() {
       screenOptions={{
         headerShown: false,
         animation: "fade",          
-        animationDuration: 200,
+        animationDuration: 150,
         contentStyle: { backgroundColor: "#fff" },
       }}
     >
