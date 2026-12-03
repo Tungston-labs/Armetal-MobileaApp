@@ -6,7 +6,7 @@ import TaskSection from "../screens/NewVersion/DailyTask/TaskSection";
 import ReimbursementStack from "./ReimbursementStack";
 import CustomTabBar from "./CustomTabBar";
 import CalendarStack from "./CalendarStack";
-import ProfileStack from "./ProfileStack";
+
 
 const Tab = createBottomTabNavigator();
 
@@ -41,7 +41,6 @@ export default function BottomTabs() {
       <Tab.Screen name="LeaveStack" component={LeaveStack} />
       <Tab.Screen name="TaskUpdateScreen" component={TaskSection} />
       <Tab.Screen name="ReimbursementStack" component={ReimbursementStack} />
-      <Tab.Screen name="YourProfileTabName" component={ProfileStack} />
     </Tab.Navigator>
   );
 }
