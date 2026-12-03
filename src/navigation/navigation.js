@@ -7,7 +7,7 @@ import { ActivityIndicator, View } from "react-native";
 // Import screens
 import LoginScreen from "../screens/NewVersion/LoginScreen";
 import PunchinScreen from "../screens/OldVersion/punch-in-screen";
-import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
+import AttendanceHistoryScreen from "../screens/NewVersion/AttendanceHistoryScreen/AttendanceHistoryScreen";
 import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
 import DepartmentScreen from "../screens/OldVersion/department-screen";
 import LeaveRequestFormScreen from "../screens/NewVersion/LeaveScreen/LeaveRequestFormScreen";
@@ -73,7 +73,7 @@ export default function Navigation() {
               component={BottomTabs}
             />
 
-            <Stack.Screen name="AttendanceScreen" component={AttendanceScreen} />
+          <Stack.Screen name="AttendanceHistoryScreen" component={AttendanceHistoryScreen} />
             <Stack.Screen
               name="PunchOutSuccessScreen"
               component={PunchOutSuccessScreen}

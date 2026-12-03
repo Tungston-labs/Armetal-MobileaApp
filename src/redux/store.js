@@ -7,6 +7,7 @@ import holidayReducer from './features/holidaySlice';
 import taskReducer from './features/taskSlice';  
 import profileReducer from './features/profileSlice'; 
 import documentsReducer from './features/documentsSlice';
+import attendanceHistory from './features/attendanceHistorySlice';
 export const store = configureStore({
   reducer: {
     user: userReducer,
@@ -16,5 +17,6 @@ export const store = configureStore({
        tasks: taskReducer,    
         profile: profileReducer,  
           documents: documentsReducer, 
+          attendanceHistory,
   },
 });
