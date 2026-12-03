@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export default StyleSheet.create({
   wrapper: {
     marginTop: 14,
-    marginBottom: 4,
+    marginBottom: 8,
     backgroundColor: 'transparent',
   },
   scrollContent: {

@@ -25,6 +25,13 @@ export default StyleSheet.create({
     letterSpacing: 0.6,
     color: '#FFFFFF',
   },
+  successLabel: {
+    paddingLeft: 0,
+    paddingRight: 20,
+    fontFamily: 'Poppins_500Medium',
+    fontSize: 14,
+    letterSpacing: 0.2,
+  },
   thumb: {
     position: 'absolute',
     justifyContent: 'center',
@@ -35,5 +42,9 @@ export default StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.18,
     shadowRadius: 4,
+  },
+  successThumb: {
+    borderWidth: 1.5,
+    borderColor: '#18254B',
   },
 });

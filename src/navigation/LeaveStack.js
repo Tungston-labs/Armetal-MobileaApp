@@ -1,24 +1,36 @@
-import React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import React from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
-import LeaveAllScreen from "../screens/OldVersion/LeaveAll-screen";
-import LeaveApproveScreen from "../screens/OldVersion/LeaveApprove-screen";
-import LeaveRejectedScreen from "../screens/OldVersion/LeaveRejected-screen";
-import LeavePendingScreen from "../screens/OldVersion/LeavePending-screen";
-import RequestApprovedScreen from "../screens/OldVersion/RequesrApproved-screen";
-import RequestPending from "../screens/OldVersion/RequestPending-screen";
-import RequestRejected from "../screens/OldVersion/RequestRejected-screen";
+import LeaveListScreen from '../screens/NewVersion/LeaveScreen/LeaveListScreen';
+import RequestApprovedScreen from '../screens/OldVersion/RequesrApproved-screen';
+import RequestPending from '../screens/OldVersion/RequestPending-screen';
+import RequestRejected from '../screens/OldVersion/RequestRejected-screen';
 
 const Stack = createNativeStackNavigator();
 
 export default function LeaveStack() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="LeaveAllScreen" component={LeaveAllScreen} />
-      <Stack.Screen name="LeaveApproveScreen" component={LeaveApproveScreen} />
-      <Stack.Screen name="LeaveRejectedScreen" component={LeaveRejectedScreen} />
-      <Stack.Screen name="LeavePendingScreen" component={LeavePendingScreen} />
-     
+      <Stack.Screen
+        name="LeaveAllScreen"
+        component={LeaveListScreen}
+        initialParams={{ initialTab: 'All' }}
+      />
+      <Stack.Screen
+        name="LeaveApproveScreen"
+        component={LeaveListScreen}
+        initialParams={{ initialTab: 'Approved' }}
+      />
+      <Stack.Screen
+        name="LeaveRejectedScreen"
+        component={LeaveListScreen}
+        initialParams={{ initialTab: 'Rejected' }}
+      />
+      <Stack.Screen
+        name="LeavePendingScreen"
+        component={LeaveListScreen}
+        initialParams={{ initialTab: 'Pending' }}
+      />
       <Stack.Screen
         name="RequestApprovedScreen"
         component={RequestApprovedScreen}

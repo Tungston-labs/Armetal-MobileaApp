@@ -48,7 +48,7 @@ const PunchInScreen = () => {
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingBottom: 128 + insets.bottom },
+          { paddingBottom: 138 + insets.bottom },
         ]}
         showsVerticalScrollIndicator={false}
         refreshControl={
@@ -83,10 +83,7 @@ const PunchInScreen = () => {
             onNextMonth={data.goToNextMonth}
           />
 
-          <AttendanceSummaryRow
-            monthlySummary={data.monthlySummary}
-            onPressSummary={() => navigation.navigate('WorkingDaySummary')}
-          />
+          <AttendanceSummaryRow monthlySummary={data.monthlySummary} />
         </View>
 
         <View>
@@ -97,6 +94,7 @@ const PunchInScreen = () => {
               totalHours={data.totalHours}
               checkOutTime={data.checkOutTime}
               punchedIn={data.punchedIn}
+              punchFeedback={data.punchFeedback}
               onPressDetails={() => navigation.navigate('AttendanceScreen')}
               onSwipeSuccess={() => {
                 if (!data.punchedIn) {
@@ -110,7 +108,12 @@ const PunchInScreen = () => {
 
           <QuickActionsBar
             pendingLeaves={data.pendingLeaves}
-            onNavigate={(route, params) => navigation.navigate(route, params)}
+            onNavigate={(action) => {
+              const targetNav = action.isTab
+                ? navigation.getParent() || navigation
+                : navigation;
+              targetNav.navigate(action.route, action.params || {});
+            }}
           />
         </View>
       </ScrollView>

@@ -30,7 +30,7 @@ export default function BottomTabs() {
   } else if (activeTab === "TaskUpdateScreen") {
     props.navigation.navigate("TaskUpdateScreen", { openModal: Date.now() });
   } else {
-    rootNavigation.navigate("TaskModal");
+    rootNavigation.navigate("LeaveRequestFormScreen");
   }
 }}
         />

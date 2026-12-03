@@ -200,7 +200,7 @@ export default function usePunchInData() {
     [fetchMonthlySummary],
   );
 
-  const { punching, handlePunch } = usePunchAction({
+  const { punching, punchFeedback, handlePunch } = usePunchAction({
     employee,
     fetchEmployeeProfile,
     fetchTodayAttendance,
@@ -221,6 +221,7 @@ export default function usePunchInData() {
     refreshing,
     onRefresh,
     punching,
+    punchFeedback,
     punchedIn,
     showDisclosure,
     setShowDisclosure,
