@@ -8,6 +8,7 @@ import taskReducer from './features/taskSlice';
 import profileReducer from './features/profileSlice'; 
 import documentsReducer from './features/documentsSlice';
 import attendanceHistory from './features/attendanceHistorySlice';
+import teamReducer from './features/teamSlice';
 export const store = configureStore({
   reducer: {
     user: userReducer,
@@ -18,5 +19,6 @@ export const store = configureStore({
         profile: profileReducer,  
           documents: documentsReducer, 
           attendanceHistory,
+           team: teamReducer,
   },
 });

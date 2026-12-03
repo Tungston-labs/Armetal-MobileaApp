@@ -40,8 +40,8 @@ const buildActions = (pendingLeaves) => [
     bg: '#FAEBE3',
     iconColor: '#EA580C',
     textColor: '#1F2937',
-    route: 'CalendarScreen',
-    params: { openTab: 'reminder' },
+   route: 'CalendarScreen', 
+  params: { screen: 'ScheduleReminderScreen' },
   },
   {
     key: 'salary-slip',
@@ -50,7 +50,8 @@ const buildActions = (pendingLeaves) => [
     bg: '#E2F0FA',
     iconColor: '#0284C7',
     textColor: '#1F2937',
-    route: 'SalarySlipScreen',
+    route: 'ProfileScreen',
+  params: { screen: 'SalarySlipScreen' },
   },
   {
     key: 'documents',
@@ -59,7 +60,8 @@ const buildActions = (pendingLeaves) => [
     bg: '#FBF1DB',
     iconColor: '#D97706',
     textColor: '#1F2937',
-    route: 'DocumentsScreen',
+      route: 'ProfileScreen',
+  params: { screen: 'DocumentsScreen' },
   },
   {
     key: 'team',
@@ -68,7 +70,7 @@ const buildActions = (pendingLeaves) => [
     bg: '#E6EAFA',
     iconColor: '#4338CA',
     textColor: '#1F2937',
-    route: 'DepartmentScreen',
+    route: 'TeamScreen',
   },
 ];
 
