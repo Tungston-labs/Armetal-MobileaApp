@@ -15,6 +15,7 @@ import { fetchAttendanceByDate } from '../../../redux/features/attendanceHistory
 
 const BLUE = '#3250B5';
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
@@ -59,6 +60,23 @@ const shortLocation = (v) => {
   if (parts.length <= 3) return parts.join(', ');
   return [parts[0], ...parts.slice(-2)].join(', '); // area, district, state
 };
+
+// "Today" / "Yesterday" / weekday name
+const dayLabel = (d) => {
+  const t = new Date();
+  const diff = Math.round(
+    (new Date(t.getFullYear(), t.getMonth(), t.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000
+  );
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return FULL_DAYS[d.getDay()];
+};
+
+// punched in and out at the same place -> show the location once
+const sameSpot = (s) =>
+  !!s.punch_in_location &&
+  !!s.punch_out_location &&
+  shortLocation(s.punch_in_location) === shortLocation(s.punch_out_location);
 
 const Calendar = ({ selected, onSelect }) => {
   const [month, setMonth] = useState(new Date(selected.getFullYear(), selected.getMonth(), 1));
@@ -146,12 +164,18 @@ const AttendanceHistoryScreen = ({ route }) => {
   );
   const [showCalendar, setShowCalendar] = useState(false); // minimized by default
   const key = toKey(selected);
+  const isToday = key === toKey(new Date());
 
   const load = useCallback(() => dispatch(fetchAttendanceByDate(key)), [dispatch, key]);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  const shiftDay = (n) => {
+    setSelected((d) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n));
+    setShowCalendar(false);
+  };
 
   const pickDate = (d) => {
     setSelected(d);
@@ -172,22 +196,33 @@ const AttendanceHistoryScreen = ({ route }) => {
         contentContainerStyle={styles.content}
         refreshControl={<RefreshControl refreshing={false} onRefresh={load} colors={[BLUE]} />}
       >
-        <TouchableOpacity
-          style={styles.summary}
-          onPress={() => setShowCalendar((v) => !v)}
-          activeOpacity={0.7}
-        >
-          <View style={styles.summaryLeft}>
-            <Ionicons name="calendar-outline" size={18} color={BLUE} />
-            <Text style={styles.summaryDate}>
+        <View style={styles.dateBar}>
+          <TouchableOpacity onPress={() => shiftDay(-1)} hitSlop={12}>
+            <Ionicons name="chevron-back" size={22} color="#000" />
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.dateCenter} onPress={() => setShowCalendar((v) => !v)} activeOpacity={0.7}>
+            <View style={styles.dateTitleRow}>
+              <Ionicons name="calendar-outline" size={16} color={BLUE} />
+              <Text style={styles.dateTitle}>{dayLabel(selected)}</Text>
+              <Ionicons name={showCalendar ? 'chevron-up' : 'chevron-down'} size={14} color="#555" />
+            </View>
+            <Text style={styles.dateSub}>
               {`${selected.getDate()} ${MONTHS[selected.getMonth()]} ${selected.getFullYear()}`}
             </Text>
-            <Ionicons name={showCalendar ? 'chevron-up' : 'chevron-down'} size={16} color="#555" />
-          </View>
-          <Text style={styles.summaryTotal}>{`Total: ${total}`}</Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => shiftDay(1)} disabled={isToday} hitSlop={12}>
+            <Ionicons name="chevron-forward" size={22} color={isToday ? '#CCC' : '#000'} />
+          </TouchableOpacity>
+        </View>
 
         {showCalendar && <Calendar selected={selected} onSelect={pickDate} />}
+
+        <View style={styles.totalRow}>
+          <Text style={styles.totalLabel}>Total worked</Text>
+          <Text style={styles.totalValue}>{total}</Text>
+        </View>
 
         {loading ? (
           <ActivityIndicator style={styles.state} size="large" color={BLUE} />
@@ -199,7 +234,10 @@ const AttendanceHistoryScreen = ({ route }) => {
             </TouchableOpacity>
           </View>
         ) : !sessions.length ? (
-          <Text style={[styles.state, styles.emptyText]}>No punch records for this date.</Text>
+          <View style={styles.state}>
+            <Ionicons name="time-outline" size={36} color="#C9C9CF" />
+            <Text style={styles.emptyText}>No punches on this day.</Text>
+          </View>
         ) : (
           sessions.map((s, i) => {
             const secs = sessionSeconds(s);
@@ -215,8 +253,14 @@ const AttendanceHistoryScreen = ({ route }) => {
                   <Punch icon="log-in-outline" color="#2E7D32" label="Punch In" value={formatTime(s.time_in)} />
                   <Punch icon="log-out-outline" color="#D32F2F" label="Punch Out" value={formatTime(s.time_out)} />
                 </View>
-                <Location label="In" color="#2E7D32" value={s.punch_in_location} />
-                <Location label="Out" color="#D32F2F" value={s.punch_out_location} />
+                {sameSpot(s) ? (
+                  <Location label="Location" color="#777" value={s.punch_in_location} />
+                ) : (
+                  <>
+                    <Location label="In" color="#2E7D32" value={s.punch_in_location} />
+                    <Location label="Out" color="#D32F2F" value={s.punch_out_location} />
+                  </>
+                )}
               </View>
             );
           })
@@ -243,22 +287,33 @@ const styles = StyleSheet.create({
   dayTextActive: { color: '#fff' },
   dayFuture: { color: '#BBB' },
 
-  summary: {
+  dateBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     backgroundColor: '#F3F3F4',
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: 10,
     marginBottom: 10,
   },
-  summaryLeft: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  summaryDate: { fontFamily: 'Poppins_500Medium', fontSize: 14, color: '#000' },
-  summaryTotal: { fontFamily: 'Poppins_500Medium', fontSize: 13, color: BLUE },
+  dateCenter: { alignItems: 'center' },
+  dateTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dateTitle: { fontFamily: 'Poppins_500Medium', fontSize: 15, color: '#000' },
+  dateSub: { fontFamily: 'Poppins_400Regular', fontSize: 12, color: '#888' },
+
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    marginBottom: 12,
+  },
+  totalLabel: { fontFamily: 'Poppins_400Regular', fontSize: 13, color: '#666' },
+  totalValue: { fontFamily: 'Poppins_600SemiBold', fontSize: 18, color: BLUE },
 
   state: { marginTop: 30, alignItems: 'center', textAlign: 'center' },
-  emptyText: { fontFamily: 'Poppins_400Regular', fontSize: 13, color: '#888' },
+  emptyText: { marginTop: 8, fontFamily: 'Poppins_400Regular', fontSize: 13, color: '#888' },
   errorText: { fontFamily: 'Poppins_400Regular', fontSize: 13, color: '#D32F2F' },
   retryBtn: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 8, backgroundColor: BLUE },
   retryText: { fontFamily: 'Poppins_500Medium', fontSize: 13, color: '#fff' },

@@ -27,6 +27,12 @@ const SHOW_LABEL = true; // set false to hide the active label
 const HIDE_PLUS_ON = [
   'PunchinStack',
   'PunchinScreen',
+  'TeamScreen',
+'AttendanceHistoryScreen',
+ 'AttendanceScreen',   
+  // 'TaskUpdateScreen',
+  // 'LeaveDetails',
+  // 'ReimbursementDetails',
 ];
 const SHOW_PLUS_ONLY_ON = {
   CalendarScreen: 'ScheduleReminderScreen',

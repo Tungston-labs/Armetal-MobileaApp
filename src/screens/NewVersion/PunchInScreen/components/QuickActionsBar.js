@@ -73,7 +73,7 @@ const buildActions = (pendingLeaves) => [
     bg: '#E6EAFA',
     iconColor: '#4338CA',
     textColor: '#1F2937',
-    route: 'DepartmentScreen',
+    route: 'TeamScreen',
   },
 ];
 

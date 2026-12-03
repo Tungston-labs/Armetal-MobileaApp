@@ -25,6 +25,7 @@ import WorkingDaySummary from "../screens/OldVersion/WorkingDaySummary-screen";
 import AuthLoadingScreen from "../screens/OldVersion/AuthLoadingScreen";
 import BottomTabs from "./BottomTabs";
 import LeaveStack from "./LeaveStack";
+import TeamScreen from "../screens/NewVersion/TeamScreen/TeamScreen";
 const Stack = createNativeStackNavigator();
 const APP_BACKGROUND = "#151D34";
 const bottomNavScreenOptions = { animation: "none" };
@@ -73,7 +74,8 @@ export default function Navigation() {
               component={BottomTabs}
             />
 
-          <Stack.Screen name="AttendanceHistoryScreen" component={AttendanceHistoryScreen} />
+            <Stack.Screen name="AttendanceHistoryScreen" component={AttendanceHistoryScreen} />
+            <Stack.Screen name="TeamScreen" component={TeamScreen} />
             <Stack.Screen
               name="PunchOutSuccessScreen"
               component={PunchOutSuccessScreen}
@@ -83,7 +85,7 @@ export default function Navigation() {
               component={LeaveRequestFormScreen}
             />
             <Stack.Screen name="LeaveStack" component={LeaveStack} />
-            <Stack.Screen name="DepartmentScreen" component={DepartmentScreen} />
+            {/* <Stack.Screen name="DepartmentScreen" component={DepartmentScreen} /> */}
             {/* <Stack.Screen name="ProfileScreen" component={ProfileScreen} /> */}
             {/* <Stack.Screen name="SalarySlipScreen" component={SalarySlipScreen} /> */}
             {/* <Stack.Screen name="DocumentsScreen" component={DocumentsScreen} /> */}
@@ -94,7 +96,7 @@ export default function Navigation() {
               component={CreateNewPasswordScreen}
             /> */}
 
-<Stack.Screen name="ProfileScreen" component={ProfileStack} />
+            <Stack.Screen name="ProfileScreen" component={ProfileStack} />
           </>
         ) : (
           // Unauthenticated screens
