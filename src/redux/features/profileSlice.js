@@ -12,6 +12,22 @@ const errorMessage = (error, fallback) => {
     );
 };
 
+// keeps server errors per field, so each one shows under its input
+const passwordFieldErrors = (error) => {
+    const data = error.response?.data;
+    const text = (v) => (Array.isArray(v) ? v.join(' ') : v);
+    const errors = {};
+    if (data && typeof data === 'object') {
+        ['old_password', 'new_password', 'confirm_password'].forEach((field) => {
+            if (data[field]) errors[field] = text(data[field]);
+        });
+    }
+    if (!Object.keys(errors).length) {
+        errors.general = text(data?.detail) || 'Could not change the password. Please try again.';
+    }
+    return errors;
+};
+
 // supports both paginated and plain-array responses
 const toList = (data) => (Array.isArray(data) ? data : data?.results || []);
 
@@ -43,6 +59,18 @@ export const fetchPayslips = createAsyncThunk(
     }
 );
 
+export const changePassword = createAsyncThunk(
+    'profile/changePassword',
+    async (payload, { rejectWithValue }) => {
+        try {
+            const { data } = await profileService.changePassword(payload);
+            return data;
+        } catch (e) {
+            return rejectWithValue(passwordFieldErrors(e));
+        }
+    }
+);
+
 // ---------- Slice ----------
 
 const initialState = {
@@ -54,6 +82,10 @@ const initialState = {
     payslips: [],
     payslipsLoading: false,
     payslipsError: null,
+
+    // change password
+    passwordLoading: false,
+    passwordErrors: {},
 };
 
 const profileSlice = createSlice({
@@ -65,6 +97,9 @@ const profileSlice = createSlice({
         },
         clearPayslipError: (state) => {
             state.payslipsError = null;
+        },
+        clearPasswordErrors: (state) => {
+            state.passwordErrors = {};
         },
         resetProfile: () => initialState,
     },
@@ -98,10 +133,24 @@ const profileSlice = createSlice({
                 state.payslipsLoading = false;
                 state.payslips = [];
                 state.payslipsError = action.payload;
+            })
+
+            // change password
+            .addCase(changePassword.pending, (state) => {
+                state.passwordLoading = true;
+                state.passwordErrors = {};
+            })
+            .addCase(changePassword.fulfilled, (state) => {
+                state.passwordLoading = false;
+            })
+            .addCase(changePassword.rejected, (state, action) => {
+                state.passwordLoading = false;
+                state.passwordErrors = action.payload || { general: 'Could not change the password.' };
             });
     },
 });
 
-export const { clearProfileError, clearPayslipError, resetProfile } = profileSlice.actions;
+export const { clearProfileError, clearPayslipError, clearPasswordErrors, resetProfile } =
+    profileSlice.actions;
 
 export default profileSlice.reducer;

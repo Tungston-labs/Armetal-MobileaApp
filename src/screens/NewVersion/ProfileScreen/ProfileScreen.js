@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  Modal,
   StyleSheet,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -13,12 +14,13 @@ import { useNavigation } from '@react-navigation/native';
 import { useDispatch, useSelector } from 'react-redux';
 import ScreenHeader from '../../../components/ScreenHeader/ScreenHeader';
 import { fetchProfile, clearProfileError, resetProfile } from '../../../redux/features/profileSlice';
+// check that this file name and export match your auth slice
+import { logout } from '../../../redux/features/authSlice';
 
 const MENU = [
   { key: 'salary', label: 'Salary slip', icon: 'document-outline', route: 'SalarySlipScreen' },
   { key: 'docs', label: 'Documents', icon: 'document-text-outline', route: 'DocumentsScreen' },
-  { key: 'password', label: 'Change Password', icon: 'lock-closed-outline', route: 'ChangePasswordScreen' },
-];
+  { key: 'password', label: 'Change Password', icon: 'lock-closed-outline', route: 'ChangePasswordScreen' },];
 
 // API -> UI shape. Field names are guesses: adjust to your real response.
 const mapProfile = (p) => {
@@ -42,9 +44,13 @@ const ProfileScreen = () => {
 
   const USER = useMemo(() => mapProfile(data), [data]);
 
-  const handleLogout = () => {
+  const [logoutVisible, setLogoutVisible] = useState(false);
+
+  const doLogout = async () => {
+    setLogoutVisible(false);
+    // clearing auth.accessToken makes the navigator show the login screen
+    await dispatch(logout());
     dispatch(resetProfile());
-    // dispatch(logout()) or your existing logout logic
   };
 
   const retry = () => {
@@ -84,7 +90,7 @@ const ProfileScreen = () => {
               </View>
 
               <TouchableOpacity
-                onPress={handleLogout}
+                onPress={() => setLogoutVisible(true)}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <Ionicons name="log-out-outline" size={30} color="#000" />
@@ -111,6 +117,36 @@ const ProfileScreen = () => {
           </>
         )}
       </ScrollView>
+
+      {/* Logout confirmation */}
+      <Modal
+        visible={logoutVisible}
+        transparent
+        animationType="fade"
+        statusBarTranslucent
+        onRequestClose={() => setLogoutVisible(false)}
+      >
+        <View style={styles.overlay}>
+          <View style={styles.modalCard}>
+            <View style={styles.modalIcon}>
+              <Ionicons name="log-out-outline" size={28} color="#3250B5" />
+            </View>
+            <Text style={styles.modalTitle}>Logout</Text>
+            <Text style={styles.modalText}>Are you sure you want to log out?</Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalBtn, styles.cancelBtn]}
+                onPress={() => setLogoutVisible(false)}
+              >
+                <Text style={styles.cancelText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={[styles.modalBtn, styles.confirmBtn]} onPress={doLogout}>
+                <Text style={styles.confirmText}>Logout</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -157,6 +193,44 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#000',
   },
+
+  overlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  modalCard: {
+    width: '100%',
+    maxWidth: 340,
+    backgroundColor: '#fff',
+    borderRadius: 16,
+    padding: 20,
+    alignItems: 'center',
+  },
+  modalIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#EEF0FA',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  modalTitle: { fontFamily: 'Poppins_500Medium', fontSize: 16, color: '#000', marginTop: 12 },
+  modalText: {
+    fontFamily: 'Poppins_400Regular',
+    fontSize: 13,
+    color: '#777',
+    textAlign: 'center',
+    marginTop: 4,
+  },
+  modalButtons: { flexDirection: 'row', gap: 10, marginTop: 20 },
+  modalBtn: { flex: 1, height: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  cancelBtn: { backgroundColor: '#F3F3F4' },
+  confirmBtn: { backgroundColor: '#3250B5' },
+  cancelText: { fontFamily: 'Poppins_500Medium', fontSize: 14, color: '#555' },
+  confirmText: { fontFamily: 'Poppins_500Medium', fontSize: 14, color: '#fff' },
 });
 
 export default ProfileScreen;
