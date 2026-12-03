@@ -29,7 +29,6 @@ const readQueue = async () => {
         : item,
     );
   } catch (err) {
-    console.log("[OfflineQueue] Read failed", err);
     return [];
   }
 };
@@ -98,7 +97,6 @@ export const saveOfflineLocation = async ({
     }
 
     if (isDuplicateCapture(queue, timestampMs, intervalMs || 15 * 60 * 1000)) {
-      console.log("[OfflineQueue] Skipping duplicate capture", timestamp);
       return false;
     }
 
@@ -126,7 +124,6 @@ export const saveOfflineLocation = async ({
 
     return true;
   } catch (err) {
-    console.log("[OfflineQueue] Save failed", err);
     return false;
   }
 };
@@ -174,10 +171,6 @@ export const backfillMissedCaptureSlots = async ({
     nextSlotMs += intervalMs;
   }
 
-  if (filledCount > 0) {
-    console.log(`[OfflineQueue] Backfilled ${filledCount} missed slot(s)`);
-  }
-
   return { filledCount, lastFilledSlotMs };
 };
 
@@ -213,7 +206,6 @@ export const syncOfflineLocations = async ({
     const token = await getToken();
 
     if (!token) {
-      console.log("[OfflineQueue] Sync skipped: no access token");
       return false;
     }
 
@@ -245,10 +237,6 @@ export const syncOfflineLocations = async ({
           restoredQueue[0] = { ...item, uploadStatus: UPLOAD_STATUS.PENDING };
           await writeQueue(restoredQueue);
 
-          console.log(
-            `[OfflineQueue] Sync stopped at item ${item.id}. HTTP ${res.status}`,
-          );
-
           return false;
         }
 
@@ -256,27 +244,17 @@ export const syncOfflineLocations = async ({
         updatedQueue.shift();
         await writeQueue(updatedQueue);
         uploadedCount += 1;
-      } catch (err) {
+      } catch (_err) {
         const restoredQueue = await readQueue();
         restoredQueue[0] = { ...item, uploadStatus: UPLOAD_STATUS.PENDING };
         await writeQueue(restoredQueue);
-
-        console.log(
-          `[OfflineQueue] Sync stopped at item ${item.id}:`,
-          err?.message || err,
-        );
 
         return false;
       }
     }
 
-    if (uploadedCount > 0) {
-      console.log(`[OfflineQueue] Synced ${uploadedCount} location(s)`);
-    }
-
     return uploadedCount > 0;
-  } catch (err) {
-    console.log("[OfflineQueue] Sync failed", err);
+  } catch (_err) {
     return false;
   } finally {
     syncInProgress = false;
@@ -313,16 +291,12 @@ export const startOfflineSyncListener = ({
     }
 
     wasOffline = false;
-    console.log("[OfflineQueue] Internet restored. Running reconnect handler.");
 
     if (typeof onReconnect === "function") {
       try {
         await onReconnect();
-      } catch (err) {
-        console.log(
-          "[OfflineQueue] Reconnect handler failed:",
-          err?.message || err,
-        );
+      } catch (_err) {
+        // Handled silently on reconnect
       }
     }
 

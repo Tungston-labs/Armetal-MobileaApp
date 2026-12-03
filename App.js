@@ -69,7 +69,6 @@ const InitAuth = ({ children }) => {
       const sessionId = await AsyncStorage.getItem("sessionId");
 
       if (punchedIn === "true" && employeeId && sessionId) {
-        console.log("🔄 Restoring background tracking after restart…");
         const ok = await startBackgroundTracking({ employeeId, sessionId });
         if (!ok) console.warn("⚠ Background tracking failed to start");
       }
@@ -104,7 +103,6 @@ useEffect(() => {
   const subscription = DeviceEventEmitter.addListener(
     "FORCE_APP_RELOAD",
     () => {
-      console.log("🔄 Native event received → Reloading app");
       DevSettings.reload();
     }
   );

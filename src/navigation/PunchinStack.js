@@ -1,7 +1,7 @@
 import React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 
-import PunchinScreen from "../screens/OldVersion/punch-in-screen";
+import PunchinScreen from "../screens/NewVersion/PunchInScreen";
 import AttendanceScreen from "../screens/OldVersion/Attendance-screen";
 import WorkingDaySummary from "../screens/OldVersion/WorkingDaySummary-screen";
 import PunchOutSuccessScreen from "../screens/OldVersion/punchOut-success-screen";
