@@ -1,8 +1,7 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { DarkTheme, NavigationContainer } from "@react-navigation/native";
+import { DefaultTheme, NavigationContainer } from "@react-navigation/native";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { ActivityIndicator, View } from "react-native";
 
 // Import screens
 import LoginScreen from "../screens/NewVersion/LoginScreen";
@@ -26,14 +25,15 @@ import AuthLoadingScreen from "../screens/OldVersion/AuthLoadingScreen";
 import BottomTabs from "./BottomTabs";
 import LeaveStack from "./LeaveStack";
 import TeamScreen from "../screens/NewVersion/TeamScreen/TeamScreen";
+import NewSplashScreen from "../screens/NewVersion/SplashScreen/SplashScreen";
 const Stack = createNativeStackNavigator();
-const APP_BACKGROUND = "#151D34";
+const APP_BACKGROUND = "#FFFFFF";
 const bottomNavScreenOptions = { animation: "none" };
 
 const navigationTheme = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     background: APP_BACKGROUND,
     card: APP_BACKGROUND,
   },
@@ -41,21 +41,19 @@ const navigationTheme = {
 
 export default function Navigation() {
   const { accessToken, loading } = useSelector((state) => state.auth);
+  const [showSplash, setShowSplash] = useState(true);
   const noAnimation = { animation: 'none' };
-  // Show splash/loading while restoring session
-  if (loading) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: "center",
-          alignItems: "center",
-          backgroundColor: APP_BACKGROUND,
-        }}
-      >
-        <ActivityIndicator size="large" />
-      </View>
-    );
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowSplash(false);
+    }, 1400);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Show splash while restoring session
+  if (loading || showSplash) {
+    return <NewSplashScreen />;
   }
 
   return (

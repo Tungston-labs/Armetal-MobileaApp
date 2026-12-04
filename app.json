@@ -41,7 +41,7 @@
       "splash": {
         "image": "./assets/images/adaptive-iconn.png",
         "resizeMode": "contain",
-        "backgroundColor": "#151D34"
+        "backgroundColor": "#3250B5"
       }
     },
     "web": {
@@ -60,7 +60,7 @@
     "splash": {
       "image": "./assets/images/adaptive-iconn.png",
       "resizeMode": "contain",
-      "backgroundColor": "#151D34"
+      "backgroundColor": "#3250B5"
     },
     "plugins": [
       "expo-asset",
