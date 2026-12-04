@@ -10,6 +10,8 @@ import Navigation from "./src/navigation/navigation";
 import { restoreSession } from "./src/redux/features/authSlice";
 import * as Notifications from "expo-notifications";
 import * as SplashScreen from "expo-splash-screen";
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { DeviceEventEmitter, DevSettings, Platform } from "react-native";
 import { startBackgroundTracking, ensureOfflineSyncListener } from "./src/services/locationService";

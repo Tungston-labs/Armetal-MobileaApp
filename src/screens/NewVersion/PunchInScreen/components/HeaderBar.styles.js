@@ -18,6 +18,11 @@ export default StyleSheet.create({
     width: 105,
     height: 36,
   },
+  fallbackLogo: {
+    width: 32,
+    height: 34,
+    tintColor: '#2D4BA8',
+  },
   rightSection: {
     flex: 1,
     flexDirection: 'row',
